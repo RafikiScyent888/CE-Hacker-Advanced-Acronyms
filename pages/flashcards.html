@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<script src="../cwp-easier-reading.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Flashcards — CE Hacker Advanced: Acronyms</title>
+  <meta name="theme-color" content="#059669" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2220%22 font-size=%2222%22>⚡</text></svg>" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <!-- Stamps the saved light/dark choice on <html> BEFORE the first paint.
+       Synchronous and in the head on purpose: deferred, it becomes a
+       white flash in the face of somebody with light sensitivity. -->
+  <script src="../js/theme.js"></script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;text-transform:none;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center;letter-spacing:normal;text-transform:none}
+@media print{#cwp-footer{background:#fff;color:#111;border-top-color:#111}#cwp-footer p{color:#111}}
+</style>
+</head>
+<body data-depth="1">
+  <div class="app-shell">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="game-header">
+      <div class="game-title">
+        <span class="tile-icon" style="background:linear-gradient(150deg,#34d399,#059669); color:#fff;" id="mode-icon"></span>
+        <h1>Flashcards</h1>
+      </div>
+      <div class="hud">
+        <div class="hud-stat"><span>Card</span><span id="hud-index">0 / 0</span></div>
+        <div class="hud-stat"><span>Know it</span><span id="hud-know">0</span></div>
+        <div class="hud-stat"><span>Study it</span><span id="hud-study">0</span></div>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+
+    <main class="card-stage">
+      <!-- Which cards to go through: every card, or one of the student's two lists -->
+      <div class="deck-pick" role="group" aria-label="Which cards to go through">
+        <button class="btn btn-ghost deck-btn" id="deck-all" data-deck="all" aria-pressed="true"></button>
+        <button class="btn btn-ghost deck-btn" id="deck-study" data-deck="study" aria-pressed="false"></button>
+        <button class="btn btn-ghost deck-btn" id="deck-know" data-deck="know" aria-pressed="false"></button>
+      </div>
+
+      <div class="flashcard-wrap" id="card-wrap">
+        <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard, press to flip">
+          <div class="flashcard-face front">
+            <div class="mark-badge" id="badge-front" hidden></div>
+            <div class="acronym-big" id="face-acronym"></div>
+            <div class="hint">Tap to reveal</div>
+          </div>
+          <div class="flashcard-face back">
+            <div class="mark-badge" id="badge-back" hidden></div>
+            <div class="expansion" id="face-expansion"></div>
+            <div class="definition" id="face-definition"></div>
+            <div class="exam-line" id="face-blueprint"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A list with nothing in it: said so, in place of the card -->
+      <div class="empty-deck" id="empty-deck" hidden>
+        <p id="empty-text"></p>
+        <button class="btn btn-primary" id="empty-all">Go to all the cards</button>
+      </div>
+
+      <div class="card-controls" id="nav-controls">
+        <button class="btn btn-ghost" id="prev-btn">&larr; Prev</button>
+        <button class="btn btn-primary" id="flip-btn">Flip</button>
+        <button class="btn btn-ghost" id="next-btn">Next &rarr;</button>
+      </div>
+      <div class="card-controls" id="mark-controls">
+        <button class="btn btn-ghost mark-btn mark-know" id="know-btn" aria-pressed="false"></button>
+        <button class="btn btn-ghost mark-btn mark-study" id="study-btn" aria-pressed="false"></button>
+      </div>
+      <p class="mark-status" id="mark-status" role="status" aria-live="polite"></p>
+      <div class="card-controls">
+        <button class="btn btn-ghost" id="shuffle-btn"></button>
+        <button class="btn btn-ghost" id="list-btn" aria-expanded="false" aria-controls="list-panel">Show my lists</button>
+        <button class="btn btn-ghost" id="clear-btn">Clear my lists</button>
+      </div>
+
+      <!-- Clearing both lists asks first: it can't be undone -->
+      <div class="confirm-box" id="clear-confirm" role="group" aria-labelledby="clear-q" hidden>
+        <p id="clear-q">Clear both lists? Every card goes back to unmarked. This can't be undone.</p>
+        <div class="card-controls">
+          <button class="btn btn-danger" id="clear-yes">Yes, clear both lists</button>
+          <button class="btn btn-ghost" id="clear-no">Keep my lists</button>
+        </div>
+      </div>
+
+      <!-- Both lists to read through; each acronym opens its card -->
+      <section class="list-panel" id="list-panel" aria-label="My lists" hidden>
+        <h2 id="list-study-h"></h2>
+        <ol class="mark-list" id="list-study"></ol>
+        <h2 id="list-know-h"></h2>
+        <ol class="mark-list" id="list-know"></ol>
+      </section>
+
+      <p class="center-note">Keyboard: Space/Enter = flip &middot; &larr; &rarr; = prev/next &middot; K = know it &middot; S = study it</p>
+    </main>
+
+    <aside class="site-footer" id="site-footer" aria-label="Disclaimer"></aside>
+    <footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by EC-Council. CEH and Certified Ethical Hacker are trademarks of EC-Council. All trademarks belong to their respective owners.</p></footer>
+  </div>
+
+  <script src="../js/acronyms-data.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    renderTopbar();
+    renderFooter("site-footer");
+    document.getElementById("mode-icon").innerHTML = ICONS.cards;
+    document.getElementById("shuffle-btn").innerHTML = `${ICONS.shuffle} Shuffle`;
+
+    /* The student's two lists, "Know it" and "Study it": a card is in one, the other, or neither. Saved in this browser under this
+       site's own name. Every acronym site is served from the same web address, so they share one browser storage, and each site
+       numbers its cards from 1: under the old shared key (aplus-arcade:flashcards:known) a card marked on one site showed as known
+       on the others. Changed 27 October 2026, so both lists started empty. Storage that's blocked (a private window) keeps the
+       lists for this visit only. */
+    const LISTS_KEY = `${Scores.site}:flashcards:lists`;
+    const BY_ID = new Map(ACRONYMS.map((a) => [a.id, a]));
+    const lists = { know: new Set(), study: new Set() };
+    try {
+      const saved = JSON.parse(localStorage.getItem(LISTS_KEY) || "{}");
+      ["know", "study"].forEach((k) => (Array.isArray(saved[k]) ? saved[k] : []).forEach((id) => { if (BY_ID.has(id)) lists[k].add(id); }));
+      lists.know.forEach((id) => lists.study.delete(id));   /* never in both */
+    } catch (e) { /* nothing saved, or storage blocked: both lists start empty */ }
+    function saveLists() {
+      try { localStorage.setItem(LISTS_KEY, JSON.stringify({ know: [...lists.know], study: [...lists.study] })); } catch (e) { /* kept for this visit */ }
+    }
+    const NAME = { know: "Know it", study: "Study it" };
+    const listOf = (id) => (lists.know.has(id) ? "know" : lists.study.has(id) ? "study" : null);
+
+    let deckName = "all";
+    let deck = [];
+    let index = 0;
+    let flipped = false;
+
+    const $ = (id) => document.getElementById(id);
+    const cardEl = $("flashcard");
+
+    /* the cards to go through: all of them, or one list's, shuffled */
+    function buildDeck(name) {
+      deckName = name;
+      deck = shuffleArray(name === "all" ? ACRONYMS : ACRONYMS.filter((a) => lists[name].has(a.id)));
+      index = 0;
+    }
+
+    function render() {
+      const empty = deck.length === 0;
+      ["all", "study", "know"].forEach((k) => {
+        const b = $("deck-" + k), n = k === "all" ? ACRONYMS.length : lists[k].size, on = k === deckName;
+        b.setAttribute("aria-pressed", String(on));
+        b.textContent = (on ? "\u2713 " : "") + (k === "all" ? "All cards" : NAME[k]) + " (" + n + ")";
+      });
+      $("hud-know").textContent = lists.know.size;
+      $("hud-study").textContent = lists.study.size;
+      $("card-wrap").hidden = empty;
+      $("nav-controls").hidden = empty;
+      $("mark-controls").hidden = empty;
+      $("empty-deck").hidden = !empty;
+      flipped = false;
+      cardEl.classList.remove("is-flipped");
+      if (empty) {
+        $("empty-text").textContent = "Your " + NAME[deckName] + " list is empty. In All cards, mark a card \u201c" + NAME[deckName] + "\u201d to put it here.";
+        $("hud-index").textContent = "0 / 0";
+        $("progress-fill").style.width = "0%";
+      } else {
+        const item = deck[index], at = listOf(item.id);
+        $("face-acronym").textContent = item.acronym;
+        $("face-expansion").textContent = item.expansion;
+        $("face-definition").textContent = item.definition;
+        $("face-blueprint").textContent = blueprintLine(item);   /* where it sits in the CEH Exam Blueprint v5.0 */
+        $("hud-index").textContent = `${index + 1} / ${deck.length}`;
+        $("progress-fill").style.width = `${((index + 1) / deck.length) * 100}%`;
+        ["badge-front", "badge-back"].forEach((b) => { $(b).hidden = !at; $(b).textContent = at === "know" ? "\u2713 In your Know it list" : at === "study" ? "\u21BA In your Study it list" : ""; });
+        /* each button says what it will do: put the card in its list, move it there from the other, or take it out */
+        $("know-btn").textContent = at === "know" ? "\u2713 In Know it (undo)" : at === "study" ? "Move to Know it \u2713" : "Know it \u2713";
+        $("study-btn").textContent = at === "study" ? "\u21BA In Study it (undo)" : at === "know" ? "Move to Study it \u21BA" : "Study it \u21BA";
+        $("know-btn").setAttribute("aria-pressed", String(at === "know"));
+        $("study-btn").setAttribute("aria-pressed", String(at === "study"));
+      }
+      if (!$("list-panel").hidden) renderLists();
+    }
+
+    /* both lists to read, A to Z; an acronym opens its card in that list */
+    function renderLists() {
+      ["study", "know"].forEach((k) => {
+        const items = ACRONYMS.filter((a) => lists[k].has(a.id)).sort((a, b) => a.acronym.localeCompare(b.acronym));
+        $("list-" + k + "-h").textContent = "My " + NAME[k] + " list (" + items.length + ")";
+        const ol = $("list-" + k);
+        ol.innerHTML = "";
+        if (!items.length) { const li = document.createElement("li"); li.className = "mark-list-empty"; li.textContent = "Nothing in it yet."; ol.appendChild(li); }
+        items.forEach((a) => {
+          const li = document.createElement("li"), b = document.createElement("button");
+          b.type = "button"; b.className = "mark-list-item";
+          b.innerHTML = "<b></b><span></span>";
+          b.firstChild.textContent = a.acronym; b.lastChild.textContent = a.expansion;
+          b.setAttribute("aria-label", a.acronym + ", " + a.expansion + ": open its card");
+          b.addEventListener("click", () => { buildDeck(k); index = Math.max(0, deck.findIndex((d) => d.id === a.id)); render(); cardEl.focus(); });
+          li.appendChild(b); ol.appendChild(li);
+        });
+      });
+    }
+
+    function flip() {
+      flipped = !flipped;
+      cardEl.classList.toggle("is-flipped", flipped);
+    }
+
+    function go(delta) {
+      if (!deck.length) return;
+      index = (index + delta + deck.length) % deck.length;
+      render();
+    }
+
+    /* mark the card: into a list (or moved there from the other) goes on to the next card; pressed again, it comes out and stays.
+       Going through one of the lists, a card that leaves it leaves the deck too, and the next one takes its place */
+    function mark(k) {
+      if (!deck.length) return;
+      const item = deck[index], was = listOf(item.id), other = k === "know" ? "study" : "know";
+      if (was === k) { lists[k].delete(item.id); $("mark-status").textContent = item.acronym + ": taken out of " + NAME[k] + "."; }
+      else { lists[other].delete(item.id); lists[k].add(item.id); $("mark-status").textContent = item.acronym + ": " + (was ? "moved to " : "added to ") + NAME[k] + "."; }
+      saveLists();
+      if (deckName !== "all" && listOf(item.id) !== deckName) {
+        deck.splice(index, 1);
+        if (index >= deck.length) index = 0;
+        render();
+      } else if (was !== k) go(1);
+      else render();
+    }
+
+    cardEl.addEventListener("click", flip);
+    cardEl.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+    });
+    $("flip-btn").addEventListener("click", flip);
+    $("prev-btn").addEventListener("click", () => go(-1));
+    $("next-btn").addEventListener("click", () => go(1));
+    $("know-btn").addEventListener("click", () => mark("know"));
+    $("study-btn").addEventListener("click", () => mark("study"));
+    document.querySelectorAll(".deck-btn").forEach((b) => b.addEventListener("click", () => {
+      buildDeck(b.dataset.deck);
+      $("mark-status").textContent = "";
+      render();
+    }));
+    $("empty-all").addEventListener("click", () => { buildDeck("all"); render(); $("deck-all").focus(); });
+    $("shuffle-btn").addEventListener("click", () => {
+      buildDeck(deckName);
+      render();
+      showToast("Deck shuffled");
+    });
+    $("list-btn").addEventListener("click", () => {
+      const open = $("list-panel").hidden;
+      $("list-panel").hidden = !open;
+      $("list-btn").setAttribute("aria-expanded", String(open));
+      $("list-btn").textContent = open ? "Hide my lists" : "Show my lists";
+      if (open) renderLists();
+    });
+    $("clear-btn").addEventListener("click", () => { $("clear-confirm").hidden = false; $("clear-no").focus(); });
+    $("clear-no").addEventListener("click", () => { $("clear-confirm").hidden = true; $("clear-btn").focus(); });
+    $("clear-yes").addEventListener("click", () => {
+      lists.know.clear(); lists.study.clear(); saveLists();
+      $("clear-confirm").hidden = true;
+      $("mark-status").textContent = "Both lists cleared.";
+      buildDeck("all");
+      render();
+      showToast("Both lists cleared");
+      $("clear-btn").focus();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "k" || e.key === "K") mark("know");
+      if (e.key === "s" || e.key === "S") mark("study");
+    });
+
+    buildDeck("all");
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1143 @@
+/* =========================================================
+   A+ Acronym Arcade — shared styles
+   Theme: sky-blue main canvas, themed tile gradients
+   ========================================================= */
+
+:root {
+  /* Sky blue main canvas */
+  --sky-top: #bfe8ff;
+  --sky-mid: #7fd0ff;
+  --sky-bot: #4db4f0;
+  /* AAA (25 October 2026): the sky is fixed to the window, so text can
+     scroll down onto its darkest blue (--sky-bot). Both inks clear 7:1
+     there; the old soft ink was 4.8:1 on it, the old ink 6.9:1. */
+  --ink: #061827;
+  --ink-soft: #071d2f;
+  --card-bg: #ffffff;
+  --card-bg-soft: #f3faff;
+  --border-soft: rgba(11, 35, 56, 0.12);
+  --shadow-color: rgba(11, 35, 56, 0.25);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+  --focus-ring: #0b2338;
+
+  /* Tile themes. White words need deep colours under them: the bright
+     mint, orange-to-red and slate left white at 2.2 to 4.8:1. Deep royal
+     green, red and silver now (25 October 2026), and Blitz's dark words
+     sit on a lavender end instead of the purple (--bolt-soft); the timer
+     bar keeps the purple. */
+  --green-1: #065f46;
+  --green-2: #064e3b;
+  --green-ink: #eafff5;
+
+  --sun-1: #ffd166;
+  --sun-2: #f59e0b;
+  --sun-ink: #2a1800;
+
+  --storm-1: #475569;
+  --storm-2: #1e293b;
+  --storm-ink: #eef2f7;
+
+  --fire-1: #991b1b;
+  --fire-2: #7f1d1d;
+  --fire-ink: #fff5ee;
+
+  --bolt-1: #fef08a;
+  --bolt-2: #7c3aed;
+  --bolt-soft: #c4b5fd;
+  --bolt-ink: #2a1250;
+
+  --good: #16a34a;
+  --bad: #dc2626;
+  --warn: #d97706;
+
+  /* STATE SURFACES, AND THE INK THAT GOES ON THEM.
+
+     These were hardcoded light greens and pinks used in both themes. On
+     a dark page they stayed light, so anything written on them had to be
+     dark — while every other control wanted light ink. Tokens let each
+     theme answer for itself. */
+  --ok-bg: #dcfce7;
+  --ok-ink: #05321a;
+  --bad-bg: #fee2e2;
+  --bad-ink: #4a0c0c;
+  --ghost-bg: rgba(255, 255, 255, 0.55);
+
+  /* EVERY DARK DIFFERENCE IS A TOKEN, WITH NO EXCEPTIONS.
+
+     There used to be three rules that went dark on their own — the
+     disclaimer panel and the two decorations — each written against
+     `[data-theme="dark"]` only. The media-query copy never got them, so
+     an operating-system dark page painted a 60% WHITE wash behind the
+     disclaimer and hung a cream sun over the topbar. Nothing catches
+     that except reading both blocks side by side and noticing.
+
+     So now the two blocks below hold nothing but token values, and
+     verify/theme.mjs fails the build if they ever stop matching. */
+  --panel-wash: rgba(255, 255, 255, 0.6);
+  --sun-wash: radial-gradient(circle at 35% 35%, rgba(255, 244, 200, 0.9),
+                              rgba(255, 220, 120, 0.15) 60%, transparent 70%);
+  --glow-wash: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.35), transparent 65%);
+
+  /* The toast was `background: var(--ink); color: #fff`. --ink is the
+     PAGE's text colour, so on a dark page it is near-white — near-white
+     ink on a near-white pill. The little message confirming the theme
+     had changed was itself unreadable in the theme it announced. It
+     needs its own pair, inverted against the page either way. */
+  --toast-bg: #0b2338;
+  --toast-ink: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --sky-top: #0f2b40;
+  --sky-mid: #123a56;
+  --sky-bot: #0a1f30;
+  --ink: #eaf5ff;
+  --ink-soft: #dbeaf6;
+  --card-bg: #102a3d;
+  --card-bg-soft: #0c2032;
+  --border-soft: rgba(234, 245, 255, 0.14);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --focus-ring: #eaf5ff;
+  --ok-bg: #0d2f1c;
+  --ok-ink: #b6f3cf;
+  --bad-bg: #3a1417;
+  --bad-ink: #ffc9c4;
+  /* A 55% white wash over a dark page is a pale grey that neither light
+     nor dark ink can sit on. On a dark page the ghost button wants a
+     DARKER backing, not a lighter one — a white wash was still leaving
+     it at 6.5:1, half a point short, and it has to clear 7. */
+  --ghost-bg: rgba(0, 0, 0, 0.28);
+  --panel-wash: rgba(255, 255, 255, 0.06);
+  --sun-wash: radial-gradient(circle at 35% 35%, rgba(255, 244, 200, 0.16),
+                              rgba(255, 220, 120, 0.05) 60%, transparent 70%);
+  --glow-wash: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07), transparent 65%);
+  --toast-bg: #eaf5ff;
+  --toast-ink: #0b2338;
+}
+
+/* THE NO-JAVASCRIPT PATH, AND ONLY THAT.
+
+   theme.js stamps an explicit data-theme on <html> before the first
+   paint, so in a working browser the block above is what runs and this
+   one never matches. This is the safety net for a student whose
+   JavaScript is blocked — a school-managed laptop, a locked-down
+   library machine — and it has to carry the SAME VALUES, which is what
+   verify/theme.mjs checks. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky-top: #0f2b40;
+    --sky-mid: #123a56;
+    --sky-bot: #0a1f30;
+    --ink: #eaf5ff;
+    --ink-soft: #dbeaf6;
+    --card-bg: #102a3d;
+    --card-bg-soft: #0c2032;
+    --border-soft: rgba(234, 245, 255, 0.14);
+    --shadow-color: rgba(0, 0, 0, 0.55);
+    --focus-ring: #eaf5ff;
+    --ok-bg: #0d2f1c;
+    --ok-ink: #b6f3cf;
+    --bad-bg: #3a1417;
+    --bad-ink: #ffc9c4;
+    --ghost-bg: rgba(0, 0, 0, 0.28);
+    --panel-wash: rgba(255, 255, 255, 0.06);
+    --sun-wash: radial-gradient(circle at 35% 35%, rgba(255, 244, 200, 0.16),
+                                rgba(255, 220, 120, 0.05) 60%, transparent 70%);
+    --glow-wash: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07), transparent 65%);
+    --toast-bg: #eaf5ff;
+    --toast-ink: #0b2338;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* the sky is fixed to the window; under it the page is the sky's deepest shade, not the browser's white (14 December 2026) */
+  background: var(--sky-bot);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-bot) 100%);
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* soft decorative clouds/sun on the sky background, pure CSS */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+}
+
+/* THE DECORATIONS NEVER FOLLOWED THE THEME.
+
+   Both were hardcoded near-white, so on a dark page a bright cream sun
+   and a white glow sat on top of the navy — and anything drawn over
+   them, like the topbar's Dashboard button, landed on pale khaki. That
+   measured 1.5:1. They stay, through a token, so each theme answers for
+   itself in one place. */
+body::before {
+  width: 46vmax;
+  height: 46vmax;
+  top: -18vmax;
+  right: -14vmax;
+  background: var(--sun-wash);
+}
+
+body::after {
+  width: 60vmax;
+  height: 60vmax;
+  bottom: -30vmax;
+  left: -20vmax;
+  background: var(--glow-wash);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 18px 60px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.2px;
+}
+
+.brand .brand-badge {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #fff, #cdeeff);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px var(--shadow-color);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--border-soft), 0 6px 14px var(--shadow-color);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--border-soft), 0 3px 8px var(--shadow-color);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1e4fa3, #0b3a82);   /* royal blue: white on the old sky blue was 2.7:1 */
+  color: #fff;
+}
+
+.btn-ghost {
+  background: var(--ghost-bg);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--fire-1), var(--fire-2));
+  color: #fff;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- Light / dark toggle ----------
+
+   The sizing is scoped to this button alone. Every other .btn on the
+   site ships an inline SVG that renders at 0x0 — a flex item with no
+   intrinsic size in a container that gives it none — so those icons
+   have never actually appeared. Sizing them globally would make icons
+   pop up on every button across the whole site, which is not what was
+   asked for. Left as it is, and raised separately.
+
+   Here the icon has a job: it is one of the three signals that say
+   which way the button goes, alongside the words and the toast. */
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Hero / disclaimer ---------- */
+.hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.hero h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.hero p {
+  color: var(--ink-soft);
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 1.02rem;
+}
+
+.disclaimer {
+  background: var(--panel-wash);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  max-width: 720px;
+  margin: 18px auto 0;
+  line-height: 1.5;
+}
+
+.disclaimer strong {
+  color: var(--ink);
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  margin-top: 40px;
+  padding: 0 8px;
+  line-height: 1.6;
+}
+
+.site-footer a {
+  color: var(--ink-soft);
+}
+
+/* ---------- Tile dashboard ---------- */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.tile {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 10px 24px var(--shadow-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  isolation: isolate;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 16px 32px var(--shadow-color);
+}
+
+.tile:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.tile:active {
+  transform: translateY(-1px) scale(1.0);
+}
+
+.tile-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  backdrop-filter: blur(2px);
+}
+
+.tile-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.tile h2 {
+  margin: 14px 0 4px;
+  font-size: 1.4rem;
+}
+
+.tile p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.tile-count {
+  align-self: flex-start;
+  margin-top: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);   /* a darker pill under white words; a lighter one under dark words, below */
+}
+
+.tile-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.55;
+  background: radial-gradient(circle at 85% -10%, rgba(255, 255, 255, 0.55), transparent 55%);
+}
+
+.tile--flashcards { background: linear-gradient(150deg, var(--green-1), var(--green-2)); }
+.tile--match { background: linear-gradient(150deg, var(--sun-1), var(--sun-2)); color: var(--sun-ink); }
+.tile--memory { background: linear-gradient(150deg, var(--storm-1), var(--storm-2)); }
+.tile--test { background: linear-gradient(150deg, var(--fire-1), var(--fire-2)); }
+.tile--blitz { background: linear-gradient(150deg, var(--bolt-1), var(--bolt-soft)); color: var(--bolt-ink); }
+
+.tile--match .tile-count,
+.tile--blitz .tile-count {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.tile--match .tile-icon,
+.tile--blitz .tile-icon {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Game shell ---------- */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.game-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-title .tile-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.game-title .tile-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.game-title h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.hud {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-stat {
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px var(--shadow-color);
+  min-width: 84px;
+  text-align: center;
+}
+
+.hud-stat span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  margin-bottom: 22px;
+  box-shadow: inset 0 1px 3px var(--shadow-color);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+  transition: width 0.25s ease;
+}
+
+.card-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* ---------- Flashcard ---------- */
+.flashcard-wrap {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 16 / 10;
+  perspective: 1400px;
+}
+
+.flashcard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.flashcard.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+  text-align: center;
+  box-shadow: 0 14px 30px var(--shadow-color);
+}
+
+.flashcard-face.front {
+  background: linear-gradient(150deg, var(--green-1), var(--green-2));
+  color: #fff;
+}
+
+.flashcard-face.back {
+  background: var(--card-bg);
+  transform: rotateY(180deg);
+  overflow-y: auto;
+}
+
+.flashcard-face .acronym-big {
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.flashcard-face .hint {
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+.flashcard-face .expansion {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.flashcard-face .definition {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.card-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------- Match game ---------- */
+.match-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-item {
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 3px 10px var(--shadow-color);
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.2s ease;
+}
+
+.match-item:hover {
+  transform: translateY(-2px);
+}
+
+.match-item.selected {
+  border-color: #0284c7;
+}
+
+.match-item.correct {
+  border-color: var(--good);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  cursor: default;
+  /* Never dim something into uselessness to show it is finished — a
+     matched pair still has to be readable. */
+  opacity: 1;
+}
+
+.match-item.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ---------- Memory game ---------- */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.memory-card {
+  aspect-ratio: 3 / 4;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.memory-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease;
+}
+
+.memory-card.flipped .memory-card-inner,
+.memory-card.matched .memory-card-inner {
+  transform: rotateY(180deg);
+}
+
+.memory-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px var(--shadow-color);
+}
+
+.memory-face.back {
+  background: linear-gradient(150deg, var(--storm-1), var(--storm-2));
+  color: #fff;
+  font-size: 1.4rem;
+}
+
+.memory-face.front {
+  background: var(--card-bg);
+  color: var(--ink);
+  transform: rotateY(180deg);
+  line-height: 1.25;
+}
+
+.memory-card.matched .memory-face.front {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+/* ---------- Quiz (Test / Blitz) ---------- */
+.quiz-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 560px;
+  box-shadow: 0 14px 30px var(--shadow-color);
+  text-align: center;
+}
+
+.quiz-prompt-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.quiz-prompt {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 10px;
+}
+
+/* A <button> does NOT inherit the page's text colour — the browser gives
+   it its own default, which is near-black. Setting a background and no
+   colour therefore looks fine on a light theme and paints black on navy
+   on a dark one. That is what this was doing. */
+.quiz-option {
+  background: var(--card-bg-soft);
+  color: var(--ink);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, border-color 0.15s;
+  min-height: 48px;
+}
+
+.quiz-option:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.quiz-option.correct {
+  border-color: var(--good);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.quiz-option.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.quiz-option:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.blitz-timer-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: inset 0 1px 3px var(--shadow-color);
+}
+
+.blitz-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bolt-1), var(--bolt-2));
+  transition: width 1s linear;
+}
+
+/* ---------- Results screen ---------- */
+.results-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: 32px 26px;
+  text-align: center;
+  box-shadow: 0 14px 30px var(--shadow-color);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.results-card .big-score {
+  font-size: 3rem;
+  font-weight: 800;
+  margin: 6px 0;
+}
+
+.results-stats {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.results-stats div {
+  text-align: center;
+}
+
+.results-stats .num {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.results-stats .lab {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+}
+
+.results-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* ---------- Pause overlay ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 20, 32, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: 30px 26px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.overlay-card h2 {
+  margin-top: 0;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 60;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Empty helpers ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.center-note {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  /* on the ghost buttons' plate (14 December 2026): the sky is fixed to the window and deepest at its foot, where the
+     Flashcards keyboard note sat at 6.71:1 */
+  display: table;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ghost-bg);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 14px 12px 44px;
+  }
+
+  .topbar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .topbar-actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .tile-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tile {
+    padding: 18px 14px;
+    min-height: 150px;
+  }
+
+  .tile h2 {
+    font-size: 1.05rem;
+  }
+
+  .tile p {
+    display: none;
+  }
+
+  .match-columns {
+    gap: 8px;
+  }
+
+  .match-item {
+    font-size: 0.78rem;
+    padding: 10px;
+  }
+
+  .memory-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .memory-face {
+    font-size: 0.62rem;
+  }
+
+  .memory-face.back {
+    font-size: 1.1rem;
+  }
+
+  .quiz-card {
+    padding: 20px 16px;
+  }
+
+  .game-header {
+    justify-content: center;
+  }
+
+  .hud {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .tile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- The test: Back, and answers marked in words (24 October 2026) ----------
+   Back walks to an earlier question, shown as it was answered and locked. A marked answer
+   says what it is in words and carries a rule down its left edge, so colour is never the only
+   signal. Next is royal blue here: white on the old sky-blue gradient was about 2:1, and the
+   button only appears after an answer, so the page sweep never saw it. */
+.test-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.test-nav .btn-primary {
+  background: #0b3a82;
+  color: #fff;
+}
+
+.review-note {
+  margin: -8px 0 16px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card-bg-soft);
+  border: 2px dashed var(--ink-soft);
+  border-radius: var(--radius-md);
+}
+
+.quiz-option .mark-word {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.quiz-option.correct {
+  box-shadow: inset 6px 0 0 var(--good);
+}
+
+.quiz-option.wrong {
+  box-shadow: inset 6px 0 0 var(--bad);
+}
+
+/* ---------- The pause button (25 October 2026) ----------
+   Only on the timed games (Blitz, Match, Memory), where it stops the
+   clock. An icon in a button has no size of its own, so it drew 0 wide
+   and the button looked empty: it is sized here, with the word beside it. */
+#pause-btn svg { width: 20px; height: 20px; flex: none; }
+
+/* ---------- Flashcards: the Know it and Study it lists (27 October 2026) ----------
+
+   A card is in the student's "Know it" list, their "Study it" list, or neither; they go through all the cards or just one list.
+   Never colour alone: the chosen deck's button is pressed in with a ring and starts with a tick, the card carries a badge that says
+   which list it's in, and the two mark buttons say in words what they'll do. Royal palette only: blue for the deck, green for
+   Know it, purple for Study it. Every word here is 7:1 or better on painted pixels (verify/contrast.mjs). */
+.deck-pick { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.deck-btn[aria-pressed="true"] { background: linear-gradient(135deg, #1e4fa3, #0b3a82); color: #fff; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #0b3a82; }
+.mark-btn.mark-know[aria-pressed="true"] { background: linear-gradient(135deg, #065f46, #064e3b); color: #fff; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #065f46; }
+.mark-btn.mark-study[aria-pressed="true"] { background: linear-gradient(135deg, #5b21b6, #4c1d95); color: #fff; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #5b21b6; }
+.mark-badge { position: absolute; top: 12px; left: 12px; background: #fff; color: #061827; border: 2px solid #061827; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 0.9rem; line-height: 1.3; }
+.mark-status { text-align: center; min-height: 1.5em; margin: 0; font-weight: 700; color: var(--ink); }
+.empty-deck, .confirm-box, .list-panel { width: 100%; max-width: 640px; box-sizing: border-box; padding: 18px 20px; border-radius: var(--radius-lg); background: var(--card-bg); color: var(--ink); box-shadow: 0 8px 20px var(--shadow-color); }
+.empty-deck { text-align: center; }
+.empty-deck p, .confirm-box p { margin: 0 0 12px; font-weight: 700; }
+.confirm-box { border: 3px solid var(--fire-1); text-align: center; }
+.list-panel h2 { margin: 4px 0 8px; font-size: 1.1rem; }
+.mark-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.mark-list-item { display: flex; gap: 10px; align-items: baseline; width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--card-bg-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.mark-list-item b { min-width: 4.5em; }
+.mark-list-item:hover { border-color: var(--ink); }
+.mark-list-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.mark-list-empty { color: var(--ink); }
+
+/* ---------- CE Hacker Advanced (31 December 2026) ----------
+   The back of a flash card says where the acronym sits in EC-Council's CEH Exam Blueprint v5.0. Same ink as the definition
+   (AAA on the card in both themes), set off by a rule; long words wrap on a phone. */
+.flashcard-face .exam-line {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid currentColor;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* The brand badge stays white in both themes, so its bolt keeps the dark ink: it took the text colour, which dark mode turns
+   near-white, and the badge showed an empty white square (found 31 December 2026; the Security+ acronym site has the same). */
+.brand .brand-badge { color: #061827; }
