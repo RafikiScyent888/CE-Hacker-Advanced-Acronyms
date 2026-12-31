@@ -61,6 +61,7 @@
 
   <script src="../js/acronyms-data.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../js/card-sets.js"></script>
   <script>
     renderTopbar();
     renderFooter("site-footer");
@@ -83,7 +84,7 @@
       const items = [];
       pairs.forEach((item) => {
         items.push({ id: item.id, kind: "acronym", label: item.acronym });
-        items.push({ id: item.id, kind: "expansion", label: item.expansion });
+        items.push({ id: item.id, kind: "expansion", label: item.expansion || item.definition });   /* a tool pairs with what it does */
       });
       return shuffleArray(items);
     }
@@ -123,7 +124,7 @@
         el.innerHTML = `
           <div class="memory-card-inner">
             <div class="memory-face back">${ICONS.bolt}</div>
-            <div class="memory-face front">${card.label}</div>
+            <div class="memory-face front">${CardSet.esc(card.label)}</div>
           </div>`;
         el.addEventListener("click", () => flipCard(i, el));
         gridEl.appendChild(el);
@@ -178,7 +179,7 @@
     const pauseCtl = new PauseController();
     document.getElementById("pause-btn").addEventListener("click", () => pauseCtl.pause());
 
-    startRound();
+    CardSet.start(startRound);   /* once the card set is known (js/card-sets.js) */
   </script>
 </body>
 </html>

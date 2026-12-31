@@ -14,7 +14,7 @@ const B = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw
 const ctx = await B.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce' });
 await ctx.addInitScript(([k, v]) => { try { if (k) localStorage.setItem(k, v); } catch (e) {} }, [KEY, VALUE]);
 const p = await ctx.newPage(); p.on('dialog', d => d.dismiss().catch(() => {}));
-const url = 'http://127.0.0.1:' + srv.address().port + '/' + PAGE.split('/').map(encodeURIComponent).join('/');
+const url = 'http://127.0.0.1:' + srv.address().port + '/' + (PAGE.split('?')[0].split('/').map(encodeURIComponent).join('/') + (PAGE.includes('?') ? '?' + PAGE.split('?')[1] : ''));
 await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(500);
 const seen = new Map(); let states = 0;
 const take = async label => { states++; await p.evaluate(() => { for (const a of document.getAnimations()) { try { if (isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch (e) {} } }).catch(() => {});

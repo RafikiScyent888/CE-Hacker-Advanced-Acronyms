@@ -39,7 +39,13 @@ function sampleArray(arr, n) {
    address, and SID both a Security Identifier and a Session ID: a round never deals both (in Match two "MAC" buttons
    couldn't be told apart), and neither is offered as a wrong answer to the other. */
 function twins(a, b) {
-  return a.id !== b.id && (a.acronym === b.acronym || a.expansion === b.expansion || a.definition === b.definition);
+  if (a.id === b.id) return false;
+  const ta = a.kind === "tool", tb = b.kind === "tool";
+  if (ta !== tb) return false;   /* an acronym and a tool never read as the same answer */
+  /* tools (31 December 2026): the same description, or a name they share (Shodan, and "Shodan / Censys IoT"); a tool has no
+     expansion, so two empty ones don't make twins */
+  if (ta) return a.definition === b.definition || (a.keys || []).some((k) => (b.keys || []).indexOf(k) >= 0);
+  return a.acronym === b.acronym || a.expansion === b.expansion || a.definition === b.definition;
 }
 
 /** `n` cards from `pool`, at random, no two of them twins. */
@@ -144,7 +150,9 @@ const Scores = {
   site: "ce-hacker-advanced-acronyms",
   mem: {},
   key(game) {
-    return `${this.site}:best:${game}`;
+    /* each card set keeps its own bests ("...:best:tools:match-time"); the acronyms keep the key they always had */
+    const set = typeof CardSet !== "undefined" ? CardSet.prefix() : "";
+    return `${this.site}:best:${set}${game}`;
   },
   getBest(game) {
     try {

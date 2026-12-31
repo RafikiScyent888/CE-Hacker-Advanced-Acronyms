@@ -1141,3 +1141,75 @@ body::after {
 /* The brand badge stays white in both themes, so its bolt keeps the dark ink: it took the text colour, which dark mode turns
    near-white, and the badge showed an empty white square (found 31 December 2026; the Security+ acronym site has the same). */
 .brand .brand-badge { color: #061827; }
+
+/* ---------- The card sets (31 December 2026) ----------
+   Once data/tools.txt holds the owner's tool deck: a dropdown on the home page and on any game opened without a set,
+   Acronyms, Tools, or Acronyms and tools. Until a set is chosen a game shows only its picker (body.set-unchosen). The same
+   look as the command site's picker (RafikiScyent888/Windows-Linux-Commands), on this site's own colours. */
+body.set-unchosen .app-shell > :not(.topbar):not(#set-picker):not(.site-footer):not(#cwp-footer) { display: none !important; }
+
+.set-picker {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 8px auto 28px;
+  padding: 20px 22px;
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 24px var(--shadow-color);
+  text-align: center;
+}
+.set-picker h1, .set-picker h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(1.3rem, 4vw, 1.7rem); }
+.set-picker p { margin: 0 0 12px; color: var(--ink-soft); }
+.set-picker-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; justify-content: center; }
+.set-picker-row label { font-weight: 800; color: var(--ink); }
+.set-select {
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  min-width: 220px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--card-bg);
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius-sm);
+  color-scheme: light dark;
+}
+.set-select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.set-picker .set-help { margin: 12px 0 0; font-weight: 600; }
+.set-picker .set-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  font-weight: 800;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 6px 0 0 var(--bad);
+}
+.set-picker .set-note[hidden] { display: none; }
+
+.set-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: -6px auto 16px;
+  padding: 6px 14px;
+  background: var(--card-bg);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+}
+.set-bar strong { color: var(--ink); }
+.set-change { color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.set-change:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 480px) {
+  .set-select { min-width: 0; width: 100%; }
+  .set-picker { padding: 16px 14px; }
+}

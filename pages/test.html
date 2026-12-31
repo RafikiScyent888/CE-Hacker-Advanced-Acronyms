@@ -70,6 +70,7 @@
 
   <script src="../js/acronyms-data.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../js/card-sets.js"></script>
   <script>
     renderTopbar();
     renderFooter("site-footer");
@@ -101,20 +102,21 @@
        private window or blocked storage only means nothing is remembered; the test still runs. */
     const HISTORY_KEY = "ce-hacker-advanced-acronyms:test-history", HISTORY_TESTS = 3;
     function readHistory() {
-      try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(h) ? h.filter(Array.isArray).slice(-HISTORY_TESTS) : []; }
+      try { const h = JSON.parse(localStorage.getItem(CardSet.keyFor(HISTORY_KEY)) || "[]"); return Array.isArray(h) ? h.filter(Array.isArray).slice(-HISTORY_TESTS) : []; }
       catch (e) { return []; }
     }
     function saveHistory(h) {
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(-HISTORY_TESTS))); } catch (e) { /* no storage: nothing remembered */ }
+      try { localStorage.setItem(CardSet.keyFor(HISTORY_KEY), JSON.stringify(h.slice(-HISTORY_TESTS))); } catch (e) { /* no storage: nothing remembered */ }
     }
 
     /* a wrong option is never the right answer in other words: not another meaning of the same acronym (STP, MAC), not a
        definition two acronyms share, and no two options read the same */
     function pickWrongOptions(item, count) {
       const out = [], seen = new Set([item.definition]);
-      for (const x of shuffleArray(ACRONYMS)) {
+      for (const x of shuffleArray(CardSet.sameKind(item))) {   /* a tool's wrong answers come from tools, an acronym's from acronyms */
         if (out.length === count) break;
         if (x.acronym === item.acronym || seen.has(x.definition)) continue;
+        if (CardSet.isTool(item) && (twins(x, item) || out.some((o) => twins(o, x)))) continue;   /* Shodan, and "Shodan / Censys IoT" */
         seen.add(x.definition);
         out.push(x);
       }
@@ -148,6 +150,7 @@
     function renderQuestion() {
       const q = questions[view], pick = picks[view], reviewing = view < qIndex;
       acronymEl.textContent = q.item.acronym;
+      document.querySelector("#game-area .quiz-prompt-label").textContent = CardSet.askLine(q.item, false);
       hudLabel.textContent = reviewing ? "Reviewing" : "Question";
       hudIndex.textContent = `${view + 1} / ${questions.length}`;
       hudScore.textContent = score;
@@ -219,7 +222,7 @@
           missed
             .map(
               (m) =>
-                `<p style="font-size:0.85rem; margin:6px 0;"><strong>${m.acronym}</strong> — ${m.expansion}</p>`
+                `<p style="font-size:0.85rem; margin:6px 0;"><strong>${CardSet.esc(m.acronym)}</strong> — ${CardSet.esc(m.expansion || m.definition)}</p>`
             )
             .join("");
       } else {
@@ -231,7 +234,7 @@
     backBtn.addEventListener("click", backQuestion);
     document.getElementById("play-again-btn").addEventListener("click", startQuiz);
 
-    startQuiz();
+    CardSet.start(startQuiz);   /* once the card set is known (js/card-sets.js) */
   </script>
 </body>
 </html>

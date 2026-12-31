@@ -76,6 +76,7 @@
 
   <script src="../js/acronyms-data.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../js/card-sets.js"></script>
   <script>
     renderTopbar();
     renderFooter("site-footer");
@@ -142,9 +143,10 @@
     function renderQuestion() {
       answered = false;
       const item = nextItem();
-      const distractors = pickDistractors(item, ACRONYMS, OPTION_COUNT - 1);
+      const distractors = pickDistractors(item, CardSet.sameKind(item), OPTION_COUNT - 1);   /* wrong answers of the same kind: a tool's from tools */
       const options = shuffleArray([item, ...distractors]);
       acronymEl.textContent = item.acronym;
+      document.querySelector("#game-area .quiz-prompt-label").textContent = CardSet.askLine(item, true);
       optionsEl.innerHTML = "";
       options.forEach((opt) => {
         const btn = document.createElement("button");
@@ -192,8 +194,10 @@
       if (improved) showToast("New high score!");
     }
 
-    document.getElementById("start-btn").addEventListener("click", startGame);
-    document.getElementById("play-again-btn").addEventListener("click", startGame);
+    CardSet.start(() => {   /* once the card set is known (js/card-sets.js) */
+      document.getElementById("start-btn").addEventListener("click", startGame);
+      document.getElementById("play-again-btn").addEventListener("click", startGame);
+    });
 
     const pauseCtl = new PauseController();
     document.getElementById("pause-btn").addEventListener("click", () => pauseCtl.pause());

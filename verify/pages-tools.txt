@@ -1,0 +1,7 @@
+index.html
+pages/flashcards.html
+pages/flashcards.html?set=all
+pages/match.html?set=tools
+pages/memory.html?set=all
+pages/test.html?set=tools
+pages/blitz.html?set=all

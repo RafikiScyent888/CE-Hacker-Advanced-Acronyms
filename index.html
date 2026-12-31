@@ -30,6 +30,16 @@
       <div class="disclaimer" id="hero-disclaimer"></div>
     </section>
 
+    <!-- The card sets: shown only once data/tools.txt holds the tool deck (js/card-sets.js) -->
+    <section class="set-picker set-picker--home" id="home-sets" aria-labelledby="set-home-title" hidden>
+      <h2 id="set-home-title">Choose your cards</h2>
+      <div class="set-picker-row">
+        <label for="set-select">Cards</label>
+        <select id="set-select" class="set-select"></select>
+      </div>
+      <p class="set-help" id="set-help" aria-live="polite"></p>
+    </section>
+
     <main>
       <div class="tile-grid" id="tile-grid">
         <a class="tile tile--flashcards" href="pages/flashcards.html">
@@ -39,7 +49,7 @@
             <h2>Flashcards</h2>
             <p>Classic flip cards — acronym on the front, full expansion and definition on the back.</p>
           </div>
-          <span class="tile-count">250 cards</span>
+          <span class="tile-count" id="flash-count">250 cards</span>
         </a>
 
         <a class="tile tile--match" href="pages/match.html">
@@ -88,7 +98,9 @@
     <footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by EC-Council. CEH and Certified Ethical Hacker are trademarks of EC-Council. All trademarks belong to their respective owners.</p></footer>
   </div>
 
+  <script src="js/acronyms-data.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/card-sets.js"></script>
   <script>
     renderTopbar();
     renderDisclaimer("hero-disclaimer");
@@ -104,6 +116,28 @@
     document.querySelectorAll(".tile-icon").forEach((el) => {
       const key = el.textContent.trim();
       if (iconMap[key]) el.innerHTML = iconMap[key];
+    });
+
+    /* Once the tool deck is in data/tools.txt: the set chosen here goes with every tile (?set=) and is remembered, so next
+       visit it is already chosen. With none chosen yet, a tile opens its game's own picker, so nothing loads before a choice.
+       Without the tool deck this section stays hidden and the tiles open the acronyms, as before. */
+    CardSet.ready(() => {
+      if (!CardSet.active) return;
+      const box = document.getElementById("home-sets"), sel = document.getElementById("set-select"), help = document.getElementById("set-help");
+      const tiles = [...document.querySelectorAll("#tile-grid .tile")];
+      tiles.forEach((t) => { t.dataset.page = t.getAttribute("href"); });
+      sel.innerHTML = CardSet.optionsHtml(CardSet.remembered());
+      box.hidden = false;
+      function applySet() {
+        const set = CardSet.SETS[sel.value] ? sel.value : null;
+        tiles.forEach((t) => t.setAttribute("href", set ? `${t.dataset.page}?set=${set}` : t.dataset.page));
+        document.getElementById("flash-count").textContent = set ? `${CardSet.cardsFor(set).length} cards` : "Choose a set first";
+        help.textContent = set
+          ? `${CardSet.SETS[set].long}: ${CardSet.cardsFor(set).length} cards. Every game below uses this set.`
+          : "Pick Acronyms, Tools, or both. The games load only the set you choose.";
+      }
+      sel.addEventListener("change", () => { CardSet.remember(sel.value); applySet(); });
+      applySet();
     });
   </script>
 </body>

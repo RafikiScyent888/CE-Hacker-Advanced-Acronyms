@@ -28,7 +28,7 @@ const PLANTS = {
   noword: [["pages/blitz.html", 'ICONS.pause + " <span>Pause</span>";', "ICONS.pause;"]],
   clockruns: [["pages/blitz.html", "      if (pauseCtl.paused) return;\n      timeLeft--;", "      timeLeft--;"]],
   stillontest: [["pages/test.html", '        <div class="hud-stat"><span>Score</span><span id="hud-score">0</span></div>\n', '        <div class="hud-stat"><span>Score</span><span id="hud-score">0</span></div>\n        <button class="btn btn-ghost" id="pause-btn" aria-label="Pause"></button>\n']],
-  escape: [["pages/flashcards.html", "    render();\n  </script>", "    new PauseController();\n    render();\n  </script>"]]
+  escape: [["pages/flashcards.html", "    CardSet.start(begin);", "    new PauseController();\n    CardSet.start(begin);"]]
 };
 if (PLANT && !PLANTS[PLANT]) { console.log("no plant called " + PLANT); process.exit(2); }
 

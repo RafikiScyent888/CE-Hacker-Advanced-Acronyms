@@ -14,7 +14,7 @@ for (const PAGE of PAGES) {
   for (const [tag, w, h] of [['desk', 1400, 900], ['phone', 390, 844]]) for (const easier of [false, true]) {
     const ctx = await B.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
     await ctx.addInitScript(on => { try { localStorage.setItem('cwp-easier-reading', on ? '1' : '0'); } catch (e) {} }, easier);
-    const p = await ctx.newPage(); await p.goto(base + PAGE.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' }); await p.waitForTimeout(500);
+    const p = await ctx.newPage(); await p.goto(base + (PAGE.split('?')[0].split('/').map(encodeURIComponent).join('/') + (PAGE.includes('?') ? '?' + PAGE.split('?')[1] : '')), { waitUntil: 'load' }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => {
       const layers = [...document.querySelectorAll('.cwp-easier-bar #cwpEasierBtn, #simhub-bar')];
       const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;

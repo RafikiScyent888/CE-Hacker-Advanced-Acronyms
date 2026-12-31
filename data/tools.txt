@@ -1,0 +1,8 @@
+# The tool deck for CE Hacker Advanced: Acronyms.
+#
+# Paste the tool list below these notes, as it is. Each numbered line written "Name: what it does" becomes a card
+# (for example a line such as "21. Name: What the tool does."). The line above a run of tools is their group, shown
+# on the back of the card. A list of sources at the end of a line, like [[1](https://...)], is left off, and so is
+# any line that is neither a tool nor a heading. Lines starting with # are notes like these and are skipped.
+#
+# Until this file holds at least 8 tools the site stays exactly as it is: acronyms only, no set picker.

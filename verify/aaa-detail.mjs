@@ -15,7 +15,12 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 export async function measure(p) {
-  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(80);
+  await p.evaluate(() => scrollTo({ top: 0, left: 0, behavior: 'instant' })); await p.waitForTimeout(80);   /* instant: a smooth-scrolling page was still moving (20 Dec 2026) */
+  /* a full-page capture puts every scroll box back at its start (Chromium), so text measured with a box scrolled was matched against
+     the ground of a different picture: the boxes go back to their start first, as the capture will put them. Added 20 Dec 2026 (the
+     phishing inbox scrolled to a focused email read 1.00:1 where no student sees anything wrong). */
+  await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) if (e.scrollTop || e.scrollLeft) { const s = getComputedStyle(e);
+    if (/(auto|scroll|hidden)/.test(s.overflowX + s.overflowY)) { e.scrollTop = 0; e.scrollLeft = 0; } } }); await p.waitForTimeout(40);
   const runs = await p.evaluate(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
     /* an open modal: a fixed layer over at least 90% of the window with a backing at least half opaque. The student sees only what is in it,
        so only its text is measured (text behind the backdrop is covered on purpose). Added 12 Dec 2026. */
@@ -45,7 +50,7 @@ export async function measure(p) {
     while ((t = w.nextNode())) { if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || el.closest('canvas,script,style,noscript,svg title')) continue; if (modal && !modal.contains(el)) continue;
       if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) continue;
       const cs = getComputedStyle(el); const r = document.createRange(); r.selectNodeContents(t); let op = 1; for (let a = el; a && a.nodeType === 1; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity);
-      for (const b of r.getClientRects()) { if (b.width <= 2 || b.height <= 2) continue; let clipped = false, l = b.left, rr = b.right, tp = b.top, bt = b.bottom;
+      for (const b of r.getClientRects()) { if (b.width <= 2 || b.height <= 2) continue; let clipped = false, l = b.left, rr = b.right, tp = b.top, bt = b.bottom; let cv = [];
         /* the text's own element counts as a scroller too: lines it has scrolled out of view are not painted there */
         for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const c = a.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) { clipped = true; break; } l = Math.max(l, c.left); rr = Math.min(rr, c.right); tp = Math.max(tp, c.top); bt = Math.min(bt, c.bottom); } }
         if (clipped) continue;
@@ -73,14 +78,20 @@ export async function measure(p) {
              showing. Added 13 Dec 2026 (Core 2 Sims' Port Forwarding results window over a label's top row). */
           const ct = coverAt((l + rr) / 2, tp + 0.5); if (ct) tp = Math.max(tp, ct.bottom + 1);
           const cb = coverAt((l + rr) / 2, bt - 0.5); if (cb) bt = Math.min(bt, cb.top - 1);
-          if (bt - tp < 3) continue; }
+          if (bt - tp < 3) continue;
+          /* and covered only over a corner or a patch of the line (a floating window's corner over a label's corner, missed by the probes
+             above): every opaque layer over any part of the line, found along its top, middle and bottom rows, and its pixels left out of
+             the sample, so only the part a student can see is measured. Added 23 Dec 2026 (Core 2 Sims' Port Forwarding: a label measured
+             black on the results window's blue edge, 2.43:1, when the shuffled answers made the window end over the label's corner). */
+          for (const yy of [tp + 0.5, (tp + bt) / 2, bt - 0.5]) for (let xx = l + 1; ; xx = Math.min(xx + 8, rr - 1)) { const c = coverAt(xx, yy);
+            if (c && !cv.some(q => q.l === c.left && q.t === c.top && q.r === c.right && q.b === c.bottom)) cv.push({ l: c.left, t: c.top, r: c.right, b: c.bottom }); if (xx >= rr - 1) break; } }
         const inSvg = !!el.closest('svg'); let col = cs.color;
         if (inSvg && /^rgba?\(/.test(cs.fill)) col = cs.fill;
         const tf = cs.webkitTextFillColor; if (!inSvg && tf && /^rgba?\(/.test(tf) && tf !== cs.color) col = tf;
         let clipText = false; for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const s = getComputedStyle(a); if (s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text') { clipText = true; break; } }
         let M = new DOMMatrix(), hidden = false; for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const s = getComputedStyle(a); if (s.transform && s.transform !== 'none') M = new DOMMatrix(s.transform).multiply(M); if (s.backfaceVisibility === 'hidden') hidden = true; }
         if (hidden && M.m33 < 0) continue;
-        out.push({ t: t.textContent.trim().slice(0, 50), c: col, op, s: parseFloat(cs.fontSize), b: parseInt(cs.fontWeight) >= 700, x: l + scrollX, y: tp + scrollY, w: rr - l, h: bt - tp, sel: sel(el), grad: clipText, lf: !!el.closest('[data-aaa-lowfix]') }); } }
+        out.push({ t: t.textContent.trim().slice(0, 50), c: col, op, s: parseFloat(cs.fontSize), b: parseInt(cs.fontWeight) >= 700, x: l + scrollX, y: tp + scrollY, w: rr - l, h: bt - tp, sel: sel(el), grad: clipText, lf: !!el.closest('[data-aaa-lowfix]'), cv: cv.map(q => ({ l: q.l + scrollX, t: q.t + scrollY, r: q.r + scrollX, b: q.b + scrollY })) }); } }
     return out; });
   const hide = await p.addStyleTag({ content: '*{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-stroke:0!important} svg text,svg tspan,svg textPath{fill:transparent!important;stroke:transparent!important}' });
   const anyLow = runs.some(r => r.lf);
@@ -91,7 +102,7 @@ export async function measure(p) {
   await hide.evaluate(n => n.remove());
   await p.evaluate(() => { for (const e of document.querySelectorAll('[data-aaa-lowfix]')) e.removeAttribute('data-aaa-lowfix'); }).catch(() => {});
   const sample = (png, runs) => p.evaluate(async ({ png, runs }) => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-    return runs.map(r => { const x0 = Math.max(0, Math.round(r.x)), y0 = Math.max(0, Math.round(r.y)), x1 = Math.floor(r.x) + Math.floor(r.w), y1 = Math.floor(r.y) + Math.floor(r.h); if (x0 >= im.width || y0 >= im.height) return []; const d = g.getImageData(x0, y0, Math.max(1, Math.min(x1 - x0, im.width - x0)), Math.max(1, Math.min(y1 - y0, im.height - y0))).data; const px = []; for (let i = 0; i < d.length; i += 16) px.push([d[i], d[i + 1], d[i + 2]]); return px; }); }, { png, runs });
+    return runs.map(r => { const x0 = Math.max(0, Math.round(r.x)), y0 = Math.max(0, Math.round(r.y)), x1 = Math.floor(r.x) + Math.floor(r.w), y1 = Math.floor(r.y) + Math.floor(r.h); if (x0 >= im.width || y0 >= im.height) return []; const W = Math.max(1, Math.min(x1 - x0, im.width - x0)); const d = g.getImageData(x0, y0, W, Math.max(1, Math.min(y1 - y0, im.height - y0))).data; const px = []; for (let i = 0; i < d.length; i += 16) { const k = i / 4, xx = x0 + k % W, yy = y0 + Math.floor(k / W); if (r.cv && r.cv.some(q => xx >= q.l && xx < q.r && yy >= q.t && yy < q.b)) continue; px.push([d[i], d[i + 1], d[i + 2]]); } return px; }); }, { png, runs });
   const gFull = await sample(png, runs.filter(r => !r.lf)), gLow = anyLow ? await sample(vpng, runs.filter(r => r.lf)) : [];
   let iF = 0, iL = 0; const grounds = runs.map(r => r.lf ? gLow[iL++] : gFull[iF++]);
   const bad = [];
@@ -107,7 +118,7 @@ if (process.argv[1] && process.argv[1].endsWith('aaa-detail.mjs')) {
     if (VP !== 'both' && VP !== tag) continue;
     const ctx = await B.newContext({ viewport: { width: w, height: h }, colorScheme: 'light', reducedMotion: 'reduce' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
-    await p.goto(base + PAGE.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load', timeout: 30000 }).catch(e => errs.push('load ' + e.message.split('\n')[0]));
+    await p.goto(base + (PAGE.split('?')[0].split('/').map(encodeURIComponent).join('/') + (PAGE.includes('?') ? '?' + PAGE.split('?')[1] : '')), { waitUntil: 'load', timeout: 30000 }).catch(e => errs.push('load ' + e.message.split('\n')[0]));
     await p.waitForTimeout(700);
     const m = await measure(p); all[tag] = m;
     const g = {}; for (const b of m.bad) { const k = `${b.sel} | ${b.fg} on ${b.bg} | ${b.size}px${b.bold ? ' bold' : ''}${b.grad ? ' GRADIENT-TEXT' : ''}`; (g[k] = g[k] || { n: 0, worst: 99, ex: b.text }); g[k].n++; g[k].worst = Math.min(g[k].worst, b.ratio); }

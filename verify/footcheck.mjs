@@ -14,7 +14,7 @@ const B = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 let bad = 0;
 for (const P of PAGES) for (const [tag, w, h] of [['desk', 1400, 900], ['phone', 390, 844]]) {
   const p = await B.newPage({ viewport: { width: w, height: h } });
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/' + P.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' }); await p.waitForTimeout(300);
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/' + (P.split('?')[0].split('/').map(encodeURIComponent).join('/') + (P.includes('?') ? '?' + P.split('?')[1] : '')), { waitUntil: 'load' }); await p.waitForTimeout(300);
   if (BEFORE) { await p.click(BEFORE); await p.waitForTimeout(300); }
   if (PLANT) await p.evaluate(pl => { const f = document.getElementById('cwp-footer') || document.querySelector('footer'); if (!f) return;
     if (pl === 'missing') f.remove(); if (pl === 'words') (f.querySelector('p') || f).textContent = f.textContent.replace('endorsed by, ', '');
@@ -23,7 +23,8 @@ for (const P of PAGES) for (const [tag, w, h] of [['desk', 1400, 900], ['phone',
   const r = await p.evaluate(async ([WORDS, ANYW]) => {
     const fs_ = [...document.querySelectorAll('footer, #cwp-footer')]; if (fs_.length !== 1) return { err: fs_.length + ' footers' };
     const f = fs_[0]; const words = f.textContent.replace(/\s+/g, ' ').trim(); if (words !== WORDS) return { err: 'wording differs: "' + words.slice(0, 80) + '..."' };
-    f.scrollIntoView({ block: 'end' }); await new Promise(z => setTimeout(z, 150));
+    /* jump, don't glide: a page with smooth scrolling (E4) was still on its way when it was looked at. 20 Dec 2026. */
+    f.scrollIntoView({ block: 'end', behavior: 'instant' }); await new Promise(z => setTimeout(z, 150));
     const b = f.getBoundingClientRect(); if (!(b.width > 0 && b.height > 0)) return { err: 'not drawn' };
     if (b.top < -1 || b.bottom > innerHeight + 1) return { err: `outside the window after scrolling to it (top ${Math.round(b.top)}, bottom ${Math.round(b.bottom)}, window ${innerHeight})` };
     const pp = f.querySelector('p') || f; if (pp.scrollHeight > pp.clientHeight + 1 || f.scrollHeight > f.clientHeight + 2) return { err: 'text cut off' };

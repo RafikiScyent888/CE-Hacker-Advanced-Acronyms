@@ -60,7 +60,7 @@ async function run(plant) {
   /* another site's lists and the old shared key, already in this browser: neither may show here */
   await p.goto(base + "index.html");
   await p.evaluate((other) => { localStorage.setItem(other + ":flashcards:lists", JSON.stringify({ know: [1, 2, 3, 4, 5], study: [6, 7, 8] })); localStorage.setItem("aplus-arcade:flashcards:known", JSON.stringify([9, 10, 11])); localStorage.setItem("aplus-arcade:flashcards:lists", JSON.stringify({ know: [12, 13], study: [14] })); }, OTHER);
-  await p.goto(base + "pages/flashcards.html"); await p.waitForTimeout(150);
+  await p.goto(base + "pages/flashcards.html"); await p.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await p.waitForTimeout(150);
   /* a click that can't happen (a planted fault hid its button) is a failed step, not a stopped run */
   const clk = async (pg, sel) => { try { await pg.click(sel, { timeout: 2500 }); } catch (e) { out.push("couldn't click " + sel); } };
   const T = (sel) => p.$eval(sel, (e) => e.textContent.trim()).catch(() => "");
@@ -87,7 +87,7 @@ async function run(plant) {
   await p.keyboard.press("s"); check(String(await counts()) === "1,2", "S marks Study it from the keyboard");
   await p.keyboard.press("k"); check(String(await counts()) === "2,2", "K marks Know it from the keyboard");
   /* a reload: both lists still there */
-  await p.reload(); await p.waitForTimeout(150);
+  await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await p.waitForTimeout(150);
   check(String(await counts()) === "2,2", "both lists survive a reload (" + (await counts()) + ")");
   const ours = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "{}"), SITE + ":flashcards:lists");
   check(Array.isArray(ours.know) && ours.know.length === 2 && ours.study.length === 2, "saved under this site's own name, " + SITE + ":flashcards:lists");
@@ -114,12 +114,12 @@ async function run(plant) {
   await clk(p, "#clear-no"); check(String(await counts()) === "4,2" && !(await p.isVisible("#clear-confirm")), "Keep my lists keeps them");
   await clk(p, "#clear-btn"); await clk(p, "#clear-yes");
   check(String(await counts()) === "0,0", "Yes, clear both lists: both empty");
-  await p.reload(); await p.waitForTimeout(100); check(String(await counts()) === "0,0", "and still empty after a reload");
+  await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await p.waitForTimeout(100); check(String(await counts()) === "0,0", "and still empty after a reload");
   check(!errs.length, "no page errors (" + errs.join("; ") + ")");
   /* storage blocked (a private window): the lists work for the visit */
   const c2 = await br.newContext(); await c2.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); });
   const q = await c2.newPage(); const e2 = []; q.on("pageerror", (e) => e2.push(e.message));
-  await q.goto(base + "pages/flashcards.html"); await q.waitForTimeout(150); await clk(q, "#study-btn");
+  await q.goto(base + "pages/flashcards.html"); await q.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await q.waitForTimeout(150); await clk(q, "#study-btn");
   check(!e2.length && (await q.$eval("#hud-study", (e) => e.textContent)) === "1", "storage blocked: no error, and the list works for this visit");
   await c2.close(); await ctx.close(); srv.close();
   return { n, out };

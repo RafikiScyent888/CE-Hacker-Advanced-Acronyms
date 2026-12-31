@@ -13,7 +13,7 @@ for (const P of PAGES) {
   p.on('request', r => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.hostname !== '127.0.0.1') out.add(u.hostname + u.pathname); });
   p.on('response', r => { if (r.status() === 404 && r.url().startsWith(base)) missing.add(decodeURIComponent(r.url().slice(base.length))); });
   p.on('dialog', d => d.dismiss().catch(() => {}));
-  await p.goto(base + P.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' }); await p.waitForTimeout(400);
+  await p.goto(base + (P.split('?')[0].split('/').map(encodeURIComponent).join('/') + (P.includes('?') ? '?' + P.split('?')[1] : '')), { waitUntil: 'load' }); await p.waitForTimeout(400);
   // answer every menu and press every visible button once, staying on the page
   await p.evaluate(async () => { for (const s of document.querySelectorAll('select')) { if (s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } }
     for (const b of [...document.querySelectorAll('button, [onclick]')]) { if (b.closest('a[href]') || b.id === 'cwpEasierBtn' || !b.offsetParent) continue; try { b.click(); } catch (e) {} await new Promise(z => setTimeout(z, 60)); } }).catch(() => {});

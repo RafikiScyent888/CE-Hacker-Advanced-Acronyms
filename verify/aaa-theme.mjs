@@ -12,7 +12,7 @@ let fail = 0;
 for (const [tag, w, h] of [['desk', 1400, 900], ['phone', 390, 844]]) {
   const ctx = await B.newContext({ viewport: { width: w, height: h }, colorScheme: DARKDEV ? 'dark' : 'light', reducedMotion: 'reduce' });
   await ctx.addInitScript(([k, v]) => { try { if (k && k !== '-') localStorage.setItem(k, v); } catch (e) {} }, [KEY, VALUE]);
-  const p = await ctx.newPage(); await p.goto('http://127.0.0.1:' + srv.address().port + '/' + PAGE.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' }); await p.waitForTimeout(700);
+  const p = await ctx.newPage(); await p.goto('http://127.0.0.1:' + srv.address().port + '/' + (PAGE.split('?')[0].split('/').map(encodeURIComponent).join('/') + (PAGE.includes('?') ? '?' + PAGE.split('?')[1] : '')), { waitUntil: 'load' }); await p.waitForTimeout(700);
   const th = await p.evaluate(() => document.documentElement.getAttribute('data-theme') || '');
   const m = await measure(p); if (m.bad.length) fail++;
   console.log(`== ${PAGE} ${tag} ${KEY}=${VALUE}${DARKDEV ? ' (dark device)' : ''} [data-theme ${th || 'none'}]: ${m.bad.length} of ${m.runs} runs under the floor`);

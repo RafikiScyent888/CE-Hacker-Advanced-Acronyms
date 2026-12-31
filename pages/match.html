@@ -64,6 +64,7 @@
 
   <script src="../js/acronyms-data.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../js/card-sets.js"></script>
   <script>
     renderTopbar();
     renderFooter("site-footer");
@@ -197,7 +198,7 @@
     });
     document.getElementById("pause-btn").addEventListener("click", () => pauseCtl.pause());
 
-    startRound();
+    CardSet.start(startRound);   /* once the card set is known (js/card-sets.js) */
   </script>
 </body>
 </html>

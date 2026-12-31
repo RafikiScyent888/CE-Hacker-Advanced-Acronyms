@@ -16,7 +16,7 @@ for (const P of PAGES) {
   const found = new Set();
   for (const [tag, w, h] of [['desk', 1400, 900], ['phone', 390, 844]]) {
     const ctx = await B.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); const p = await ctx.newPage(); p.on('dialog', d => d.dismiss().catch(() => {}));
-    await p.goto(base + P.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' }); await p.waitForTimeout(500);
+    await p.goto(base + (P.split('?')[0].split('/').map(encodeURIComponent).join('/') + (P.includes('?') ? '?' + P.split('?')[1] : '')), { waitUntil: 'load' }); await p.waitForTimeout(500);
     if (PLANT === 'under') await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'margin-top:-60px;height:80px;background:#fff;position:relative'; const t = [...document.querySelectorAll('p, h1, h2, li')].find(e => e.offsetParent && e.getBoundingClientRect().top > 60); if (t) t.after(d); });
     if (PLANT === 'cut') await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => e.offsetParent && !e.closest('#simhub-bar,.cwp-easier-bar')); if (b) { const box = document.createElement('div'); box.style.cssText = 'width:70px;overflow:hidden;white-space:nowrap'; b.replaceWith(box); box.appendChild(b); b.style.cssText += ';width:200px;text-align:left;padding-left:30px'; } });
     const H = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -32,6 +32,10 @@ for (const P of PAGES) {
         const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
         while ((t = w.nextNode())) { if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || el.closest('script,style,noscript,#simhub-bar,.cwp-easier-bar,#cwp-footer')) continue;
           if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          /* text hidden on purpose for screen readers (a 1px box clipped to nothing: E4's table headings on a phone, each cell named instead) is
+             not words the layout hides. 20 Dec 2026. */
+          { let sr = false; for (let a = el; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); const r = a.getBoundingClientRect();
+              if ((/rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(s.clip) || s.clipPath === 'inset(50%)') && r.width <= 1 && r.height <= 1) { sr = true; break; } } if (sr) continue; }
           const rg = document.createRange(); rg.selectNodeContents(t); const label = '"' + t.textContent.trim().replace(/\s+/g, ' ').slice(0, 40) + '"';
           for (const b of rg.getClientRects()) { if (b.width < 2 || b.height < 2) continue;
             // a line scrolled out of view inside its own scrolling box (a log, a list) is reached by scrolling: not hidden

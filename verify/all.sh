@@ -14,12 +14,30 @@ for P in "${PS[@]}"; do
   out=$(node verify/aaa-focus.mjs . "$P" 2>&1); echo "$out" | grep "^== \|:1 "; echo "$out" | grep -q "FOCUS FAILURES 0" || fail=1
   out=$(node verify/aaa-theme.mjs . "$P" - - --dark-device 2>&1); echo "$out" | grep "^== \|:1 "; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
 done
+# the Tools slot: the same sweeps on a copy of the site whose data/tools.txt holds a dummy list (verify/tools.mjs --export), over the
+# home page's set picker, a game's picker before a set is chosen, the bar, and each set (verify/pages-tools.txt)
+T=$(mktemp -d); node verify/tools.mjs --export="$T/site" >/dev/null || { echo "FAIL the dummy copy for the Tools slot"; fail=1; }
+mapfile -t TP < verify/pages-tools.txt
+for P in "${TP[@]}"; do
+  out=$(node verify/aaa-detail.mjs "$T/site" "$P" both 2>&1); echo "$out" | grep "^== \| x " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-click.mjs "$T/site" "$P" 2>&1); echo "$out" | grep "^== \| x " | sed 's/^/[tools] /'; echo "$out" | grep -q "; [1-9][0-9]* failing" && fail=1
+  out=$(node verify/aaa-theme.mjs "$T/site" "$P" cwp:theme light 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-theme.mjs "$T/site" "$P" cwp:theme dark 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-focus.mjs "$T/site" "$P" 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "FOCUS FAILURES 0" || fail=1
+  out=$(node verify/aaa-theme.mjs "$T/site" "$P" - - --dark-device 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+done
+out=$(node verify/footcheck.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed 's/^/[tools] /'; echo "$out" | grep -q "FOOTER FAILURES 0" || fail=1
+out=$(node verify/covers.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed 's/^/[tools] /'; echo "$out" | grep -q "COVERED 0" || fail=1
+out=$(node verify/overlap.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed 's/^/[tools] /'; echo "$out" | grep -q "HIDDEN BY LAYOUT 0" || fail=1
+out=$(node verify/wide.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "+0px" | sed 's/^/[tools] /'; echo "$out" | grep -q "+[1-9]\|LEFT OF THE WINDOW" && fail=1
+out=$(node verify/outside.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed 's/^/[tools] /'; echo "$out" | grep -q "OUTSIDE FAILURES 0" || fail=1
+rm -rf -- "${T:?}"
 out=$(node verify/footcheck.mjs . "${PS[@]}"); echo "$out" | grep -v "^ok"; echo "$out" | grep -q "FOOTER FAILURES 0" || fail=1
 out=$(node verify/covers.mjs . "${PS[@]}"); echo "$out" | grep -v ": clear"; echo "$out" | grep -q "COVERED 0" || fail=1
 out=$(node verify/overlap.mjs . "${PS[@]}"); echo "$out" | grep -v ": clear"; echo "$out" | grep -q "HIDDEN BY LAYOUT 0" || fail=1
 out=$(node verify/wide.mjs . "${PS[@]}"); echo "$out" | grep -v "+0px"; echo "$out" | grep -q "+[1-9]\|LEFT OF THE WINDOW" && fail=1
 out=$(node verify/outside.mjs . "${PS[@]}"); echo "$out" | grep -v "^ok"; echo "$out" | grep -q "OUTSIDE FAILURES 0" || fail=1
 out=$(node verify/themekey.mjs .); echo "$out" | grep -v "^ok"; echo "$out" | grep -q "THEME KEY FAILURES 0" || fail=1
-# this site's cards against the CEH blueprint and the games' twin-free dealing (cards; node verify/cards.mjs --plant=all), then the engine's own checks: contrast, flashcards, pause, test-history, test-page, theme (each fails on its own plants: node verify/<name>.mjs --plant)
-for c in cards contrast flashcards pause test-history test-page theme; do out=$(node verify/$c.mjs 2>&1); st=$?; echo "$out" | tail -2; [ $st = 0 ] || { echo "FAIL verify/$c.mjs (exit $st)"; fail=1; }; done
+# the Tools slot (tools; node verify/tools.mjs --plant=all), this site's cards against the CEH blueprint and the games' twin-free dealing (cards; node verify/cards.mjs --plant=all), then the engine's own checks: contrast, flashcards, pause, test-history, test-page, theme (each fails on its own plants: node verify/<name>.mjs --plant)
+for c in cards tools contrast flashcards pause test-history test-page theme; do out=$(node verify/$c.mjs 2>&1); st=$?; echo "$out" | tail -2; [ $st = 0 ] || { echo "FAIL verify/$c.mjs (exit $st)"; fail=1; }; done
 echo "ALL CHECKS: $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail
