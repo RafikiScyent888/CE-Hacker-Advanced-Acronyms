@@ -58,7 +58,8 @@ function dummyList(count = 120) {
   return lines.join("\n");
 }
 const DUMMY = dummyList();
-const NOTES = fs.readFileSync(path.join(ROOT, "data/tools.txt"), "utf8");   /* the file as it is in the repo */
+const REAL = fs.readFileSync(path.join(ROOT, "data/tools.txt"), "utf8");   /* the file as it is in the repo */
+const NOTES = REAL.split("\n").filter((l) => /^\s*#/.test(l) || !l.trim()).join("\n");   /* its notes alone, the file as it was before the list */
 const SEVEN = DUMMY.split("\n").filter((l) => !/^([89]|\d\d+)\. /.test(l)).join("\n");   /* tools 1 to 7 only */
 
 if (exportDir) {
@@ -153,7 +154,7 @@ ok(R.perGroup.every((g, i) => g === wantGroups[Math.floor(i / 12)]), "each tool 
 ok(R.defs.every((d) => !/\[\[|https?:/.test(d)), "the lists of sources are left off the descriptions");
 ok(R.skipped.length === 3, `the three closing lines are neither tools nor headings (skipped ${R.skipped.length}: ${R.skipped.map((s) => s.slice(0, 30)).join(" / ")})`);
 ok(R.same, "Windows line ends read the same");
-ok(R.notes === 0, `the notes-only data/tools.txt in the repo reads as no tools (read ${R.notes})`);
+ok(R.notes === 0, `the notes in data/tools.txt, on their own, read as no tools (read ${R.notes})`);
 ok(R.seven === 7, "a list of 7 reads as 7");
 ok(new Set(R.ids).size === 120, "every tool has its own id");
 ok(R.tw.sort().join(" ; ") === "Dastin | Velkor / Dastin IoT ; Velkor | Velkor / Dastin IoT", "the only twins are the tool listed twice and its combined line (found: " + (R.tw.join(" ; ") || "none") + ")");
@@ -377,13 +378,34 @@ for (const [label, txt] of [["the notes-only file", NOTES], ["a list of 7", SEVE
 }
 
 /* ---------- the real data/tools.txt ---------- */
-TOOLS_TXT = NOTES;
+/* A description gives its answer away when it says the tool's name: the whole name, or any other name it goes by (each part split
+   off by "/" or brackets: "Process Monitor (Procmon)" is "Process Monitor" and "Procmon"). A common word from the name
+   ("process", "OSINT") is not the name. */
+function selfNamed(name, what) {
+  const alts = [name, ...name.split(/\s*\/\s*|\s*[()]\s*/)].map((a) => a.trim()).filter((a) => a.length >= 3);
+  return alts.some((a) => new RegExp("(^|[^a-z0-9])" + a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+") + "([^a-z0-9]|$)", "i").test(what));
+}
+for (const [name, what, want] of [
+  ["Process Monitor (Procmon)", "Tracks process activity in real time.", false],
+  ["Process Monitor (Procmon)", "Procmon tracks process activity.", true],
+  ["Process Monitor (Procmon)", "Like process monitor tools, it tracks activity.", true],
+  ["OSINT Framework", "Organizes free OSINT tools by category.", false],
+  ["OSINT Framework", "The OSINT framework sorts tools by category.", true],
+  ["Velkor", "Velkor scans hosts.", true],
+  ["Velkor", "Scans hosts for Velkorian services.", false],
+  ["BeEF (Browser Exploitation Framework)", "Hooks browsers to run commands in them.", false],
+  ["BeEF (Browser Exploitation Framework)", "A browser exploitation framework that hooks browsers.", true],
+  ["Cairn & Abbot", "Recovers passwords; cairn & abbot also sniffs.", true],
+]) ok(selfNamed(name, what) === want, `the own-name rule: "${name}" with "${what}" is ${want ? "" : "not "}a giveaway`);
+
+TOOLS_TXT = REAL;
 ({ p, ctx } = await open("index.html"));
 const real = await p.evaluate((t) => { const r = CardSet.parseTools(t), c = r.cards, tw = [];
   for (const x of c) for (const y of c) if (x.n < y.n && twins(x, y)) tw.push(x.acronym + " | " + y.acronym);
-  const self = c.filter((x) => x.keys.some((k) => k.length >= 3 && new RegExp("(^|[^a-z0-9])" + k + "([^a-z0-9]|$)", "i").test(x.definition))).map((x) => x.acronym);
   const dup = c.filter((x, i) => c.findIndex((y) => y.definition === x.definition) !== i).map((x) => x.acronym);
-  return { n: c.length, groups: [...new Set(c.map((x) => x.group))].length, empty: c.filter((x) => !x.acronym || x.definition.length < 8).map((x) => x.n), tw, self, dup, skipped: r.skipped, min: CardSet.MIN_TOOLS }; }, NOTES);
+  return { n: c.length, groups: [...new Set(c.map((x) => x.group))].length, empty: c.filter((x) => !x.acronym || x.definition.length < 8).map((x) => x.n), tw, dup, skipped: r.skipped, min: CardSet.MIN_TOOLS,
+    names: c.map((x) => [x.acronym, x.definition]) }; }, REAL);
+real.self = real.names.filter(([name, what]) => selfNamed(name, what)).map(([name]) => name);
 await ctx.close();
 if (real.n === 0) console.log("data/tools.txt: no tools in it yet, so the site shows the acronyms only (as it should)");
 else {

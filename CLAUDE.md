@@ -72,6 +72,18 @@ repo holds only notes (lines starting with #) until the owner pastes the list.
   runs the program's sweeps on a copy of the site with the dummy list (`--export`, `verify/pages-tools.txt`). The checkers were
   brought to the program's latest copies (from the command site: a page may carry `?set=`, the 20 and 23 December contrast fixes).
   `cards.mjs` and `flashcards.mjs` wait for the set to be read before reading a page.
+- **The owner's list went in, 31 December 2026** (`main` 0da682d, the owner's own commit: 120 tools in 10 groups, nothing left
+  off, no twins). Checked on that tree, and the checkers corrected where they had assumed the file held notes only:
+  - `tools.mjs` tests the notes-only case on the file's notes alone (it had read the whole file, so with the list in it found
+    120 tools where it wanted none), and a description gives its answer away only when it says the tool's name: the whole name or
+    another name it goes by ("Process Monitor (Procmon)" is "Process Monitor" and "Procmon"), not a common word from it (it had
+    flagged "process" in Process Monitor's line and "OSINT" in OSINT Framework's). The rule is calibrated on ten sample cards each
+    run, both ways. 89 checks pass; its 20 plants are caught.
+  - The engine's checks (`cards`, `flashcards`, `pause`, `test-history`, `test-page`, `contrast`) open the games on
+    `?set=acronyms`: with the list in, a game opened with no set shows the picker, as it should, so they found no cards (and
+    `contrast.mjs` had measured the picker in place of each game). `theme.mjs` tests the switch on each page as it opens and
+    needs no set.
+  - `all.sh` runs the set sweeps (`verify/pages-tools.txt`) on the site itself as well as on the dummy copy.
 
 ## Checks: `verify/` (need Playwright and Chromium; not needed to run the site)
 

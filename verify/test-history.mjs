@@ -38,6 +38,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const PLANT = (process.argv.find((a) => a.startsWith("--plant=")) || "").slice(8);
 const T = "pages/test.html";
+const TU = T + "?set=acronyms";   /* the Test with the acronyms chosen (a game opened with no set shows the set picker once the tool list is in) */
 const PLANTS = {
   noexclude: [[T, "ACRONYMS.filter((a) => !recent.has(a.id))", "ACRONYMS.filter((a) => true)"]],
   norecord: [[T, "      saveHistory(history.concat([picked.map((a) => a.id)]));\n", ""]],
@@ -86,12 +87,12 @@ async function takeTest(pg) {
 {
   const ctx = await br.newContext();
   const pg = await ctx.newPage(); pg.setDefaultTimeout(4000); pg.on("pageerror", (e) => errs.push(e.message));
-  await pg.goto(base + T, { waitUntil: "networkidle" });
+  await pg.goto(base + TU, { waitUntil: "networkidle" });
   const tests = [];
   try {
     for (let t = 1; t <= 8; t++) {
       if (t > 1 && t <= 4) await pg.click("#play-again-btn");                      /* finished, and Take again */
-      if (t > 4) { await pg.goto(base + T, { waitUntil: "networkidle" }); }         /* back to the page another day */
+      if (t > 4) { await pg.goto(base + TU, { waitUntil: "networkidle" }); }         /* back to the page another day */
       const asked = await takeTest(pg);
       check(new Set(asked.map((x) => x.id)).size === 15, "test " + t + ": fifteen different acronyms");
       const before = new Set(tests.slice(-3).flat().map((x) => x.id));
@@ -116,7 +117,7 @@ async function takeTest(pg) {
   const ctx = await br.newContext();
   await ctx.addInitScript(() => { const no = () => { throw new Error("storage blocked"); }; Storage.prototype.getItem = no; Storage.prototype.setItem = no; });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(4000); const e2 = []; pg.on("pageerror", (e) => e2.push(e.message));
-  await pg.goto(base + T, { waitUntil: "networkidle" });
+  await pg.goto(base + TU, { waitUntil: "networkidle" });
   try { const a = await takeTest(pg); await pg.click("#play-again-btn"); const b = await takeTest(pg); check(a.length === 15 && b.length === 15, "storage blocked: two whole tests run"); }
   catch (e) { check(false, "storage blocked: the test stopped (" + String(e.message).split("\n")[0] + ")"); }
   /* nothing on the page may throw for it: the test's memory nor the best score (which guards its storage since 25 October 2026) */
@@ -128,7 +129,7 @@ async function takeTest(pg) {
 {
   const ctx = await br.newContext();
   const pg = await ctx.newPage(); pg.setDefaultTimeout(4000); pg.on("pageerror", (e) => errs.push(e.message));
-  await pg.goto(base + T, { waitUntil: "networkidle" });
+  await pg.goto(base + TU, { waitUntil: "networkidle" });
   const r = await pg.evaluate(() => {
     const out = {};
     /* fair wrong options, on every acronym, many times over */

@@ -60,7 +60,7 @@ async function run(plant) {
   /* another site's lists and the old shared key, already in this browser: neither may show here */
   await p.goto(base + "index.html");
   await p.evaluate((other) => { localStorage.setItem(other + ":flashcards:lists", JSON.stringify({ know: [1, 2, 3, 4, 5], study: [6, 7, 8] })); localStorage.setItem("aplus-arcade:flashcards:known", JSON.stringify([9, 10, 11])); localStorage.setItem("aplus-arcade:flashcards:lists", JSON.stringify({ know: [12, 13], study: [14] })); }, OTHER);
-  await p.goto(base + "pages/flashcards.html"); await p.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await p.waitForTimeout(150);
+  await p.goto(base + "pages/flashcards.html?set=acronyms"); await p.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await p.waitForTimeout(150);
   /* a click that can't happen (a planted fault hid its button) is a failed step, not a stopped run */
   const clk = async (pg, sel) => { try { await pg.click(sel, { timeout: 2500 }); } catch (e) { out.push("couldn't click " + sel); } };
   const T = (sel) => p.$eval(sel, (e) => e.textContent.trim()).catch(() => "");
@@ -119,7 +119,7 @@ async function run(plant) {
   /* storage blocked (a private window): the lists work for the visit */
   const c2 = await br.newContext(); await c2.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); });
   const q = await c2.newPage(); const e2 = []; q.on("pageerror", (e) => e2.push(e.message));
-  await q.goto(base + "pages/flashcards.html"); await q.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await q.waitForTimeout(150); await clk(q, "#study-btn");
+  await q.goto(base + "pages/flashcards.html?set=acronyms"); await q.waitForFunction(() => document.documentElement.dataset.cardsReady === "1"); await q.waitForTimeout(150); await clk(q, "#study-btn");
   check(!e2.length && (await q.$eval("#hud-study", (e) => e.textContent)) === "1", "storage blocked: no error, and the list works for this visit");
   await c2.close(); await ctx.close(); srv.close();
   return { n, out };

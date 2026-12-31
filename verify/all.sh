@@ -18,19 +18,22 @@ done
 # home page's set picker, a game's picker before a set is chosen, the bar, and each set (verify/pages-tools.txt)
 T=$(mktemp -d); node verify/tools.mjs --export="$T/site" >/dev/null || { echo "FAIL the dummy copy for the Tools slot"; fail=1; }
 mapfile -t TP < verify/pages-tools.txt
+# both on the dummy copy and on the site itself (with the owner's own list once it is pasted in)
+for TS in "$T/site" "."; do
 for P in "${TP[@]}"; do
-  out=$(node verify/aaa-detail.mjs "$T/site" "$P" both 2>&1); echo "$out" | grep "^== \| x " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
-  out=$(node verify/aaa-click.mjs "$T/site" "$P" 2>&1); echo "$out" | grep "^== \| x " | sed 's/^/[tools] /'; echo "$out" | grep -q "; [1-9][0-9]* failing" && fail=1
-  out=$(node verify/aaa-theme.mjs "$T/site" "$P" cwp:theme light 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
-  out=$(node verify/aaa-theme.mjs "$T/site" "$P" cwp:theme dark 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
-  out=$(node verify/aaa-focus.mjs "$T/site" "$P" 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "FOCUS FAILURES 0" || fail=1
-  out=$(node verify/aaa-theme.mjs "$T/site" "$P" - - --dark-device 2>&1); echo "$out" | grep "^== \|:1 " | sed 's/^/[tools] /'; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-detail.mjs "$TS" "$P" both 2>&1); echo "$out" | grep "^== \| x " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-click.mjs "$TS" "$P" 2>&1); echo "$out" | grep "^== \| x " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "; [1-9][0-9]* failing" && fail=1
+  out=$(node verify/aaa-theme.mjs "$TS" "$P" cwp:theme light 2>&1); echo "$out" | grep "^== \|:1 " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-theme.mjs "$TS" "$P" cwp:theme dark 2>&1); echo "$out" | grep "^== \|:1 " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
+  out=$(node verify/aaa-focus.mjs "$TS" "$P" 2>&1); echo "$out" | grep "^== \|:1 " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "FOCUS FAILURES 0" || fail=1
+  out=$(node verify/aaa-theme.mjs "$TS" "$P" - - --dark-device 2>&1); echo "$out" | grep "^== \|:1 " | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "^== .*: [1-9][0-9]* of" && fail=1
 done
-out=$(node verify/footcheck.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed 's/^/[tools] /'; echo "$out" | grep -q "FOOTER FAILURES 0" || fail=1
-out=$(node verify/covers.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed 's/^/[tools] /'; echo "$out" | grep -q "COVERED 0" || fail=1
-out=$(node verify/overlap.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed 's/^/[tools] /'; echo "$out" | grep -q "HIDDEN BY LAYOUT 0" || fail=1
-out=$(node verify/wide.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "+0px" | sed 's/^/[tools] /'; echo "$out" | grep -q "+[1-9]\|LEFT OF THE WINDOW" && fail=1
-out=$(node verify/outside.mjs "$T/site" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed 's/^/[tools] /'; echo "$out" | grep -q "OUTSIDE FAILURES 0" || fail=1
+out=$(node verify/footcheck.mjs "$TS" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "FOOTER FAILURES 0" || fail=1
+out=$(node verify/covers.mjs "$TS" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "COVERED 0" || fail=1
+out=$(node verify/overlap.mjs "$TS" "${TP[@]}"); echo "$out" | grep -v ": clear" | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "HIDDEN BY LAYOUT 0" || fail=1
+out=$(node verify/wide.mjs "$TS" "${TP[@]}"); echo "$out" | grep -v "+0px" | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "+[1-9]\|LEFT OF THE WINDOW" && fail=1
+out=$(node verify/outside.mjs "$TS" "${TP[@]}"); echo "$out" | grep -v "^ok" | sed "s|^|[tools $TS] |"; echo "$out" | grep -q "OUTSIDE FAILURES 0" || fail=1
+done
 rm -rf -- "${T:?}"
 out=$(node verify/footcheck.mjs . "${PS[@]}"); echo "$out" | grep -v "^ok"; echo "$out" | grep -q "FOOTER FAILURES 0" || fail=1
 out=$(node verify/covers.mjs . "${PS[@]}"); echo "$out" | grep -v ": clear"; echo "$out" | grep -q "COVERED 0" || fail=1

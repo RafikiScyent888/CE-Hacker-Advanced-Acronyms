@@ -88,7 +88,7 @@ const pickByText = (pg, t) => pg.evaluate((t) => { [...document.querySelectorAll
   pg.setDefaultTimeout(4000);
   pg.on("pageerror", (e) => errs.push(e.message));
   try {
-  await pg.goto(base + "pages/test.html", { waitUntil: "networkidle" });
+  await pg.goto(base + "pages/test.html?set=acronyms", { waitUntil: "networkidle" });
   let s = await state(pg);
   check(!s.back && !s.next && s.label === "Question" && s.index === "1 / 15", "question 1: no Back, no Next until it's answered");
   /* question 1 answered wrong */
@@ -184,7 +184,7 @@ let runs = 0;
 for (const theme of ["light", "dark"]) for (const vw of [1280, 380]) for (const screen of ["answered", "review"]) {
   const pg = await br.newPage({ viewport: { width: vw, height: 1000 } });
   pg.setDefaultTimeout(4000);
-  await pg.goto(base + "pages/test.html", { waitUntil: "networkidle" });
+  await pg.goto(base + "pages/test.html?set=acronyms", { waitUntil: "networkidle" });
   await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
   const right = await answer(pg), opts = (await state(pg)).opts;
   await pickByText(pg, opts.find((o) => o.text !== right).text);   /* a wrong pick: both marks on screen */

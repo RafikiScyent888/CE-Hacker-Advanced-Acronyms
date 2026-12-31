@@ -68,7 +68,7 @@ async function wordContrast(pg) {
 
 for (const theme of ["light", "dark"]) for (const g of ["blitz", "match", "memory"]) {
   const pg = await br.newPage({ viewport: { width: 1100, height: 900 } }); pg.setDefaultTimeout(5000); pg.on("pageerror", (e) => errs.push(g + ": " + e.message));
-  await pg.goto(base + "pages/" + g + ".html", { waitUntil: "networkidle" });
+  await pg.goto(base + "pages/" + g + ".html?set=acronyms", { waitUntil: "networkidle" });
   await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
   if (await pg.$("#start-btn")) await pg.click("#start-btn").catch(() => {});
   const tag = g + " (" + theme + "): ";
@@ -97,7 +97,7 @@ for (const theme of ["light", "dark"]) for (const g of ["blitz", "match", "memor
 
 for (const g of ["flashcards", "test"]) {
   const pg = await br.newPage({ viewport: { width: 1100, height: 900 } }); pg.setDefaultTimeout(5000); pg.on("pageerror", (e) => errs.push(g + ": " + e.message));
-  await pg.goto(base + "pages/" + g + ".html", { waitUntil: "networkidle" });
+  await pg.goto(base + "pages/" + g + ".html?set=acronyms", { waitUntil: "networkidle" });
   if (await pg.$("#start-btn")) await pg.click("#start-btn").catch(() => {});
   check(!(await pg.$("#pause-btn")), g + ": no pause button (it has no clock)");
   await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);

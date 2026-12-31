@@ -91,7 +91,7 @@ const byAcr = (s) => A.filter((a) => a.acronym === s);
 const byText = new Map(); for (const a of A) { byText.set("d:" + a.definition, a); byText.set("e:" + a.expansion, a); }
 
 /* Match: 40 rounds; no acronym twice on the left (two "MAC" buttons can't be told apart) */
-await page.goto(base + "pages/match.html"); await ready();
+await page.goto(base + "pages/match.html?set=acronyms"); await ready();
 let worst = "";
 for (let i = 0; i < 40; i++) {
   const left = await page.$$eval("#col-acronyms .match-item", (b) => b.map((x) => x.textContent.trim()));
@@ -101,7 +101,7 @@ for (let i = 0; i < 40; i++) {
 ok(!worst, "Match: 40 rounds, never two cards with the same acronym" + (worst ? " (dealt: " + worst + ")" : ""));
 
 /* Memory: 40 boards; no twin pair (two MAC tiles and two expansions make a board that can't be solved by reading) */
-await page.goto(base + "pages/memory.html"); await ready();
+await page.goto(base + "pages/memory.html?set=acronyms"); await ready();
 worst = "";
 for (let i = 0; i < 40; i++) {
   const ids2 = await page.evaluate(() => [...new Set(cards.map((c) => c.id))]);
@@ -112,7 +112,7 @@ for (let i = 0; i < 40; i++) {
 ok(!worst, "Memory: 40 boards, never both of a twin pair" + (worst ? " (dealt: " + worst + ")" : ""));
 
 /* Blitz: 60 questions, including every MAC and SID; the wrong answers are never the card itself, its twin, or each other's twin */
-await page.goto(base + "pages/blitz.html"); await ready();
+await page.goto(base + "pages/blitz.html?set=acronyms"); await ready();
 await page.click("#start-btn"); await page.waitForTimeout(150);
 const qs = [...byAcr("MAC"), ...byAcr("SID")];
 let blitzBad = "";
@@ -129,7 +129,7 @@ for (let i = 0; i < 60; i++) {
 ok(!blitzBad, "Blitz: 60 questions, every MAC and SID among them, one right answer and no twin offered" + (blitzBad ? " (" + blitzBad + ")" : ""));
 
 /* Test: 10 tests of 15; one right answer per question, no twin among the options */
-await page.goto(base + "pages/test.html"); await ready();
+await page.goto(base + "pages/test.html?set=acronyms"); await ready();
 let testBad = "";
 for (let t = 0; t < 10 && !testBad; t++) {
   const qq = await page.evaluate(() => { questions = buildQuestions(); return questions.map((q) => ({ id: q.item.id, opts: q.options.map((o) => o.id) })); });
@@ -141,7 +141,7 @@ for (let t = 0; t < 10 && !testBad; t++) {
 ok(!testBad, "Test: 10 tests, one right answer and no twin among the options" + (testBad ? " (" + testBad + ")" : ""));
 
 /* Flashcards: the back of the card names the card's domain and sub-domain */
-await page.goto(base + "pages/flashcards.html"); await ready();
+await page.goto(base + "pages/flashcards.html?set=acronyms"); await ready();
 const fc = await page.evaluate(() => ({ acr: document.getElementById("face-acronym").textContent, line: document.getElementById("face-blueprint").textContent }));
 const card = A.find((a) => a.acronym === fc.acr);
 ok(!!card && fc.line === `Blueprint v5.0, Domain ${card.domain}: ${B.domains[card.domain]}. Sub-domain: ${card.subdomain}.`, `Flashcards: the back says where ${fc.acr} sits in the blueprint (shows "${fc.line}")`);
