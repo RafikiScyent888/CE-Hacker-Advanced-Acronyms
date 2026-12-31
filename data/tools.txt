@@ -6,3 +6,153 @@
 # any line that is neither a tool nor a heading. Lines starting with # are notes like these and are skipped.
 #
 # Until this file holds at least 8 tools the site stays exactly as it is: acronyms only, no set picker.
+
+1. Footprinting & Reconnaissance (OSINT)
+
+1. Maltego: Maps relationships between people, domains, IPs, and social networks using link analysis.
+2. theHarvester: Gathers emails, subdomains, hosts, and employee names from public search engines.
+3. Shodan: Searches for internet-connected devices, servers, webcams, and IoT hardware.
+4. Censys: Scans internet-wide infrastructure to reveal exposed hosts, ports, and TLS certificates.
+5. Recon-ng: Provides a modular, database-backed web reconnaissance framework.
+6. SpiderFoot: Automates OSINT collection across over 100 public data sources.
+7. FOCA: Extracts hidden metadata from public documents (PDF, Word, Excel).
+8. Metagoofil: Harvests public documents from a target domain and extracts metadata.
+9. HTTrack: Downloads entire websites locally for offline structural analysis.
+10. Photon: Crawls websites rapidly to extract URLs, files, intel, and endpoints.
+11. Netcraft: Provides WHOIS lookups, hosting history, and web server profiling.
+12. DNSDumpster: Maps a domain's DNS records and attack surface.
+13. Wayback Machine: Views archived historical versions of target websites.
+14. Wappalyzer: Identifies web technologies, CMS platforms, and frameworks running on a site.
+15. Sherlock: Hunts down social media accounts associated with a specific username.
+16. OSINT Framework: Organizes free OSINT discovery tools by data category.
+
+2. Network Scanning & Enumeration
+
+17. Nmap: Discovers live hosts, open ports, running services, and operating systems.
+18. Masscan: Performs ultra-fast asynchronous TCP port scanning across large networks.
+19. RustScan: Scans all 65,535 ports rapidly and pipes results into Nmap.
+20. Angry IP Scanner: Scans IP address ranges and ports quickly via a lightweight GUI.
+21. Netdiscover: Identifies live hosts on local networks using passive and active ARP requests.
+22. Hping3: Crafts and sends custom TCP, UDP, and ICMP packets for firewall testing and scanning.
+23. ZMap: Conducts fast single-packet network scans across wide IPv4 address spaces.
+24. Unicornscan: Performs asynchronous stateless TCP and UDP network scanning.
+25. Enum4linux: Extracts users, shares, and group info from Windows and Samba systems via SMB.
+26. NBTScan: Scans IP networks for NetBIOS name information.
+27. SNMPWalk: Queries network devices to retrieve trees of SNMP management data.
+28. SNMPCheck: Enumerates system details, network interfaces, and routing tables via SNMP.
+29. AD Explorer: Views and navigates Active Directory databases via LDAP.
+30. BloodHound: Maps complex attack paths and privilege relationships within Active Directory.
+31. dnsrecon: Enumerates DNS records, zone transfers, and subdomains.
+32. smtp-user-enum: Guesses valid usernames on SMTP mail servers.
+33. SuperScan: Scans TCP/UDP ports and performs banner grabbing on Windows.
+
+3. Vulnerability Analysis
+
+34. Nessus: Scans enterprise systems for known CVEs, missing patches, and misconfigurations.
+35. OpenVAS: Provides an open-source framework for comprehensive vulnerability scanning.
+36. Qualys: Delivers cloud-based vulnerability management and compliance scanning.
+37. Nikto: Scans web servers for outdated software, dangerous files, and misconfigurations.
+38. Nexpose (InsightVM): Assesses live network vulnerabilities and prioritizes remediation.
+39. GFI LanGuard: Audits network security, missing patches, and open ports.
+40. Retina CS: Identifies and manages vulnerabilities across cross-platform enterprise assets.
+41. Nuclei: Runs fast, template-based vulnerability scans against web targets and networks.
+42. Sn1per: Automates reconnaissance and vulnerability scanning workflows.
+
+4. System Hacking, Exploitation & Password Cracking
+
+43. Metasploit Framework: Develops, tests, and executes exploits against vulnerable targets.
+44. Mimikatz: Extracts plaintext passwords, hashes, and Kerberos tickets from Windows memory.
+45. CrackMapExec (NetExec): Automates security assessments and lateral movement in Active Directory.
+46. PowerSploit: Provides PowerShell post-exploitation modules for privilege escalation and persistence.
+47. BeRoot: Checks systems for common misconfigurations to escalate privileges.
+48. Empire: Operates as a post-exploitation and command-and-control (C2) framework.
+49. Cobalt Strike: Simulates advanced threat actors using commercial C2 beacons.
+50. John the Ripper: Cracks password hashes offline using dictionary and brute-force attacks.
+51. Hashcat: Performs high-speed, GPU-accelerated offline password hash cracking.
+52. Hydra: Executes fast online brute-force login attacks across SSH, FTP, HTTP, and SMB.
+53. Medusa: Runs parallel, modular brute-force login attacks against network services.
+54. CeWL: Spiders target websites to generate custom password wordlists.
+55. SearchSploit: Searches offline copies of the Exploit Database for known exploits.
+
+5. Malware Analysis & Reverse Engineering
+
+56. Ghidra: Disassembles and decompiles binary executables for reverse engineering.
+57. IDA Pro: Analyzes compiled binaries interactively to map code execution.
+58. OllyDbg: Debugs 32-bit Windows applications at the assembly level.
+59. Immunity Debugger: Debugs Windows binaries specifically for exploit development and malware analysis.
+60. Radare2: Provides a command-line framework for disassembling and analyzing binaries.
+61. Volatility: Extracts digital artifacts and malicious processes from RAM memory dumps.
+62. Process Monitor (Procmon): Tracks real-time Windows file system, registry, and process activity.
+63. PEStudio: Performs static analysis on Windows executables to spot suspicious indicators.
+64. Cuckoo Sandbox: Detonates suspicious files in an isolated environment to observe behavior.
+65. YARA: Identifies and classifies malware samples using custom rule signatures.
+66. VirusTotal: Analyzes suspicious files and URLs across dozens of antivirus engines.
+67. Dependency Walker: Maps all dependent DLL modules required by a Windows executable.
+
+6. Sniffing & Session Hijacking
+
+68. Wireshark: Captures and inspects raw network packets in real time.
+69. Tcpdump: Sniffs and filters network traffic directly from the command line.
+70. Tshark: Operates as the terminal-based version of Wireshark for packet capture.
+71. Ettercap: Executes Man-in-the-Middle (MitM) attacks via ARP poisoning on local LANs.
+72. Bettercap: Performs modular network sniffing, MitM attacks, and wireless monitoring.
+73. Cain & Abel: Recovers passwords via network sniffing, ARP spoofing, and cryptanalysis.
+74. Dsniff: Bundles tools for network auditing, password sniffing, and traffic interception.
+75. Responder: Poisons LLMNR, NBT-NS, and MDNS requests to capture NTLM hashes on local networks.
+76. SSLStrip: Downgrades HTTPS connections to plain HTTP during MitM attacks.
+77. Macchanger / SMAC: Spoofs network interface MAC addresses to bypass filtering.
+
+7. Social Engineering & DoS
+
+78. Social-Engineer Toolkit (SET): Automates credential harvesting, spear-phishing, and malicious payloads.
+79. Gophish: Manages and tracks simulated phishing campaigns.
+80. Evilginx2: Acts as a MitM reverse proxy to bypass 2FA and capture session cookies.
+81. LOIC (Low Orbit Ion Cannon): Floods target servers with TCP, UDP, or HTTP traffic to test DoS resilience.
+82. HOIC (High Orbit Ion Cannon): Launches multi-threaded HTTP flood attacks against web servers.
+83. Slowloris: Exhausts web server connection pools by sending partial HTTP headers slowly.
+
+8. IDS/Firewall Evasion & Honeypots
+
+84. Snort: Detects network intrusions in real time using signature-based rules.
+85. Suricata: Performs high-performance intrusion detection, prevention, and network monitoring.
+86. Firewalk: Determines which protocols and ports pass through a packet-filtering firewall.
+87. Scapy: Crafts, manipulates, and sends custom network packets in Python.
+88. ProxyChains: Routes TCP traffic through multiple proxy servers (TOR, SOCKS, HTTP) to mask origin.
+89. Netcat: Reads and writes data across network connections for port scanning, banner grabbing, and shells.
+90. Socat: Establishes bidirectional encrypted or unencrypted data relays between network endpoints.
+91. KFSensor: Deploys a Windows-based honeypot to attract and log attacker activity.
+
+9. Web Application & SQL Injection Hacking
+
+92. Burp Suite: Intercepts, modifies, scans, and fuzzes HTTP/HTTPS web traffic.
+93. OWASP ZAP: Finds web application vulnerabilities via an open-source intercepting proxy and scanner.
+94. SQLmap: Automates detection and exploitation of SQL injection flaws and database takeovers.
+95. Gobuster: Brute-forces hidden web directories, files, and DNS subdomains.
+96. Dirb / Dirbuster: Discovers hidden web paths using wordlist-based dictionary attacks.
+97. ffuf: Fuzzes web parameters, directories, and virtual hosts at high speed.
+98. WPScan: Scans WordPress websites for vulnerable plugins, themes, and weak credentials.
+99. WAFW00F: Identifies and fingerprints Web Application Firewalls (WAFs) protecting a site.
+100. Commix: Automates detection and exploitation of OS command injection vulnerabilities.
+101. BeEF (Browser Exploitation Framework): Hooks web browsers via XSS to execute client-side attacks.
+102. NoSQLMap: Automates injection attacks against NoSQL databases like MongoDB.
+
+10. Wireless, Mobile, IoT, Cloud & AI Security
+
+103. Aircrack-ng: Captures wireless packets and cracks WEP and WPA/WPA2-PSK Wi-Fi keys.
+104. Kismet: Detects hidden wireless networks, sniffs 802.11 traffic, and acts as a wireless IDS.
+105. Reaver: Brute-forces Wi-Fi Protected Setup (WPS) PINs to recover WPA/WPA2 passphrases.
+106. Wifiphisher: Executes automated Evil Twin and rogue access point phishing attacks.
+107. inSSIDer: Analyzes Wi-Fi signal strength, channels, and wireless interference.
+108. Bluesnarfer: Extracts unauthorized data from Bluetooth-enabled devices.
+109. MobSF (Mobile Security Framework): Performs automated static and dynamic analysis on Android and iOS apps.
+110. Drozer: Tests Android applications and devices for security vulnerabilities and exposed IPCs.
+111. Apktool: Reverse engineers and recompiles Android APK files.
+112. Frida: Injects scripts into live mobile and desktop apps for dynamic runtime analysis.
+113. ScoutSuite: Audits security configurations across AWS, Azure, and Google Cloud environments.
+114. Pacu: Exploits misconfigurations in Amazon Web Services (AWS) environments.
+115. Trivy: Scans container images, Kubernetes clusters, and Infrastructure-as-Code for vulnerabilities.
+116. Kube-hunter: Hunts for security weaknesses in Kubernetes clusters.
+117. HashCalc: Computes cryptographic hashes (MD5, SHA-1, SHA-256) to verify file integrity.
+118. VeraCrypt: Encrypts files, partitions, and storage drives.
+119. ShellGPT: Translates natural language prompts into executable Linux/PowerShell commands for pentesting.
+120. PentestGPT: Guides penetration testing workflows, reasoning, and command generation using LLMs.
